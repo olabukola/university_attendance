@@ -1,0 +1,30 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Lecturer Dashboard</title>
+    <style>
+        body { font-family: Arial; background: #F5EDEE; margin: 0; }
+        header { background: #4A0D16; color: white; padding: 25px; }
+        main { padding: 30px; }
+        .card { background: white; padding: 25px; border-radius: 10px; }
+        a { display: inline-block; background: #4A0D16; color: white;
+            padding: 12px 20px; text-decoration: none; border-radius: 5px;
+            margin: 8px 8px 8px 0; }
+    </style>
+</head>
+<body>
+<header>
+    <h2>University Attendance System</h2>
+    <p>Lecturer Dashboard</p>
+</header>
+<main>
+    <div class="card">
+        <h2>Welcome, {{ request.user.email }}</h2>
+        <p>Manage your course attendance sessions.</p>
+        <a href="{% url 'create_attendance_session' %}">Create Attendance Session</a>
+        <a href="{% url 'attendance_session_list' %}">View Attendance Sessions</a>
+        <a href="{% url 'logout' %}">Logout</a>
+    </div>
+</main>
+</body>
+</html>

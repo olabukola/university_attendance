@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+venv/
+env/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Database backups
+*.dump
+*.backup
+*.sqlite3
+*.db
+
+# Django generated files
+staticfiles/
+media/
+*.log
+
+# Editor files
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Local settings backup
+config/settings_backup.py

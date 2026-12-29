@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Attendance Session</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            color: #1f2937;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 25px;
+            width: 100%;
+            padding: 13px;
+            background: #155eef;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #1047b5;
+        }
+
+        .messages {
+            margin-bottom: 15px;
+            color: #166534;
+        }
+
+        .error {
+            color: #dc2626;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #155eef;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Create Attendance Session</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p class="messages">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <label>Course</label>
+        {{ form.course_offering }}
+        {{ form.course_offering.errors }}
+
+        <label>Session Title</label>
+        {{ form.title }}
+        {{ form.title.errors }}
+
+        <label>Session Date</label>
+        {{ form.session_date }}
+        {{ form.session_date.errors }}
+
+        <label>Start Time</label>
+        {{ form.start_time }}
+        {{ form.start_time.errors }}
+
+        <label>End Time</label>
+        {{ form.end_time }}
+        {{ form.end_time.errors }}
+
+        <label>QR Code Expiry Time</label>
+        {{ form.qr_expires_at }}
+        {{ form.qr_expires_at.errors }}
+
+        <button type="submit">Create Attendance Session</button>
+
+    </form>
+
+    <a href="{% url 'attendance_session_list' %}" class="back">
+        View Attendance Sessions
+    </a>
+
+</div>
+
+</body>
+</html>

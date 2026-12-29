@@ -1,0 +1,28 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dashboard</title>
+    <style>
+        body { font-family: Arial; background: #F5EDEE; margin: 0; }
+        header { background: #4A0D16; color: white; padding: 25px; }
+        main { padding: 30px; }
+        .card { background: white; padding: 25px; border-radius: 10px; }
+        a { display: inline-block; background: #4A0D16; color: white;
+            padding: 12px 20px; text-decoration: none; border-radius: 5px; }
+    </style>
+</head>
+<body>
+<header>
+    <h2>University Attendance System</h2>
+    <p>Student Dashboard</p>
+</header>
+<main>
+    <div class="card">
+        <h2>Welcome, {{ request.user.email }}</h2>
+        <p>Welcome to your student attendance portal.</p>
+        <p>Scan your lecturer's QR code to mark attendance.</p>
+        <a href="{% url 'logout' %}">Logout</a>
+    </div>
+</main>
+</body>
+</html>

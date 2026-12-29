@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Sessions</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            color: #1f2937;
+        }
+
+        .create-btn {
+            display: inline-block;
+            background: #155eef;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin: 15px 0 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #f1f5f9;
+        }
+
+        .status-open {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .status-closed {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 145px;
+        }
+
+        .action-buttons button,
+        .action-buttons a {
+            display: inline-block;
+            padding: 9px 12px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .open-btn {
+            background: #15803d;
+        }
+
+        .close-btn {
+            background: #dc2626;
+        }
+
+        .qr-btn {
+            background: #155eef;
+        }
+
+        .messages {
+            color: #166534;
+            margin-bottom: 15px;
+        }
+
+        .empty {
+            padding: 20px;
+            text-align: center;
+            color: #666;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Attendance Sessions</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p class="messages">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <a href="{% url 'create_attendance_session' %}" class="create-btn">
+        + Create New Session
+    </a>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Course</th>
+                <th>Session Title</th>
+                <th>Date</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for session in sessions %}
+
+            <tr>
+                <td>{{ session.course_offering.course.code }}</td>
+                <td>{{ session.title }}</td>
+                <td>{{ session.session_date }}</td>
+                <td>{{ session.start_time|date:"H:i" }}</td>
+                <td>{{ session.end_time|date:"H:i" }}</td>
+
+                <td>
+                    {% if session.is_open %}
+                        <span class="status-open">Open</span>
+                    {% else %}
+                        <span class="status-closed">Closed</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    <div class="action-buttons">
+
+                        <form method="POST"
+                              action="{% url 'toggle_attendance_session' session.id %}">
+                            {% csrf_token %}
+
+                            {% if session.is_open %}
+                                <button type="submit" class="close-btn">
+                                    Close Attendance
+                                </button>
+                            {% else %}
+                                <button type="submit" class="open-btn">
+                                    Open Attendance
+                                </button>
+                            {% endif %}
+                        </form>
+
+                        <a href="{% url 'attendance_session_qr' session.id %}"
+                           class="qr-btn">
+                            View QR Code
+                        </a>
+
+                    </div>
+                </td>
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="7" class="empty">
+                    No attendance sessions have been created yet.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+    </table>
+
+</div>
+
+</body>
+</html>

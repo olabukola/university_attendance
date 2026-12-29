@@ -1,0 +1,85 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Result</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #F5EDEE;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            max-width: 450px;
+            width: 100%;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #4A0D16;
+            margin-bottom: 20px;
+        }
+
+        .message {
+            color: #555;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .status {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        a {
+            display: inline-block;
+            padding: 13px 25px;
+            background: #4A0D16;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        a:hover {
+            background: #6B1724;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    {% if success %}
+        <div class="status">✓</div>
+        <h2>Attendance Successful</h2>
+    {% else %}
+        <div class="status">!</div>
+        <h2>Attendance Not Recorded</h2>
+    {% endif %}
+
+    <div class="message">
+        {{ message }}
+    </div>
+
+    <a href="{% url 'dashboard' %}">Return to Dashboard</a>
+
+</div>
+
+</body>
+</html>
