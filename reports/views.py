@@ -473,3 +473,305 @@ def export_student_attendance_pdf(request):
     )
 
     return response
+@login_required
+def export_student_attendance_excel(request):
+
+    if request.user.role != 'ADMIN':
+        return redirect('dashboard')
+
+    matric_number = request.GET.get(
+        'matric_number', ''
+    ).strip()
+
+    if not matric_number:
+        messages.error(
+            request,
+            'Please provide a student matriculation number.'
+        )
+        return redirect('student_attendance_report')
+
+    try:
+        student = StudentProfile.objects.select_related(
+            'user',
+            'department'
+        ).get(matric_number=matric_number)
+
+    except StudentProfile.DoesNotExist:
+        messages.error(
+            request,
+            'No student found with that matriculation number.'
+        )
+        return redirect('student_attendance_report')
+
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+    from openpyxl.utils import get_column_letter
+
+    now = timezone.now()
+
+    registrations = CourseRegistration.objects.filter(
+        student=student
+    ).select_related(
+        'course_offering__course',
+        'course_offering__academic_session'
+    )
+
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = 'Attendance Report'
+
+    # University Heading
+    sheet.merge_cells('A1:I1')
+    sheet['A1'] = 'EL-Amin University, Minna'
+    sheet['A1'].font = Font(
+        bold=True,
+        size=16,
+        color='FFFFFF'
+    )
+    sheet['A1'].fill = PatternFill(
+        fill_type='solid',
+        fgColor='4A0D16'
+    )
+    sheet['A1'].alignment = Alignment(horizontal='center')
+
+    sheet.merge_cells('A2:I2')
+    sheet['A2'] = 'STUDENT ATTENDANCE REPORT'
+    sheet['A2'].font = Font(
+        bold=True,
+        size=12,
+        color='4A0D16'
+    )
+    sheet['A2'].alignment = Alignment(horizontal='center')
+
+    # Student Information
+    student_info = [
+        ['Student Name', student.user.get_full_name() or student.user.email],
+        ['Matriculation Number', student.matric_number],
+        ['Department', str(student.department)],
+        ['Level', str(student.level)],
+    ]
+
+    row = 4
+
+    for label, value in student_info:
+        sheet.cell(row=row, column=1, value=label)
+        sheet.cell(row=row, column=2, value=value)
+
+        sheet.cell(row=row, column=1).font = Font(bold=True)
+        row += 1
+
+    # Attendance Summary
+    row += 1
+
+    summary_headers = [
+        'Eligible Sessions',
+        'Attended',
+        'Present',
+        'Late',
+        'Absent',
+        'Attendance Percentage'
+    ]
+
+    for col, header in enumerate(summary_headers, start=1):
+        cell = sheet.cell(row=row, column=col, value=header)
+        cell.font = Font(bold=True, color='FFFFFF')
+        cell.fill = PatternFill(
+            fill_type='solid',
+            fgColor='4A0D16'
+        )
+        cell.alignment = Alignment(horizontal='center')
+
+    total_sessions = 0
+    total_attended = 0
+    total_present = 0
+    total_late = 0
+    total_absent = 0
+
+    course_reports = []
+
+    for registration in registrations:
+
+        course_offering = registration.course_offering
+
+        sessions = AttendanceSession.objects.filter(
+            course_offering=course_offering,
+            start_time__lte=now,
+            is_open=False
+        )
+
+        expected = sessions.count()
+
+        records = AttendanceRecord.objects.filter(
+            attendance_session__in=sessions,
+            student=student
+        )
+
+        attended = records.count()
+        present = records.filter(status='PRESENT').count()
+        late = records.filter(status='LATE').count()
+        absent = max(expected - attended, 0)
+
+        percentage = (
+            round((attended / expected) * 100, 2)
+            if expected > 0 else 0
+        )
+
+        course_reports.append([
+            course_offering.course.code,
+            course_offering.course.title,
+            str(course_offering.academic_session),
+            expected,
+            attended,
+            present,
+            late,
+            absent,
+            percentage
+        ])
+
+        total_sessions += expected
+        total_attended += attended
+        total_present += present
+        total_late += late
+        total_absent += absent
+
+    attendance_percentage = (
+        round((total_attended / total_sessions) * 100, 2)
+        if total_sessions > 0 else 0
+    )
+
+    summary_values = [
+        total_sessions,
+        total_attended,
+        total_present,
+        total_late,
+        total_absent,
+        attendance_percentage / 100
+    ]
+
+    for col, value in enumerate(summary_values, start=1):
+        cell = sheet.cell(
+            row=row + 1,
+            column=col,
+            value=value
+        )
+        cell.alignment = Alignment(horizontal='center')
+
+        if col == 6:
+            cell.number_format = '0.00%'
+
+    # Course Attendance Breakdown
+    row += 4
+
+    sheet.merge_cells(
+        start_row=row,
+        start_column=1,
+        end_row=row,
+        end_column=9
+    )
+
+    heading = sheet.cell(
+        row=row,
+        column=1,
+        value='COURSE ATTENDANCE BREAKDOWN'
+    )
+
+    heading.font = Font(
+        bold=True,
+        size=12,
+        color='4A0D16'
+    )
+
+    row += 1
+
+    headers = [
+        'Course Code',
+        'Course Title',
+        'Academic Session',
+        'Sessions',
+        'Attended',
+        'Present',
+        'Late',
+        'Absent',
+        'Percentage'
+    ]
+
+    for col, header in enumerate(headers, start=1):
+        cell = sheet.cell(
+            row=row,
+            column=col,
+            value=header
+        )
+
+        cell.font = Font(bold=True, color='FFFFFF')
+        cell.fill = PatternFill(
+            fill_type='solid',
+            fgColor='4A0D16'
+        )
+        cell.alignment = Alignment(horizontal='center')
+
+    row += 1
+
+    for report in course_reports:
+
+        for col, value in enumerate(report, start=1):
+            cell = sheet.cell(
+                row=row,
+                column=col,
+                value=value
+            )
+
+            cell.alignment = Alignment(
+                vertical='center',
+                wrap_text=True
+            )
+
+            if col == 9:
+                cell.number_format = '0.00"%"'
+
+        row += 1
+
+    if not course_reports:
+        sheet.cell(
+            row=row,
+            column=1,
+            value='No attendance records available.'
+        )
+
+    # Formatting
+    column_widths = [18, 32, 20, 14, 14, 14, 14, 14, 16]
+
+    for col, width in enumerate(column_widths, start=1):
+        sheet.column_dimensions[
+            get_column_letter(col)
+        ].width = width
+
+    thin_border = Border(
+        bottom=Side(
+            style='thin',
+            color='E8DADD'
+        )
+    )
+
+    for row_cells in sheet.iter_rows():
+        for cell in row_cells:
+            cell.border = thin_border
+
+    sheet.freeze_panes = 'A12'
+
+    sheet.sheet_view.showGridLines = False
+
+    # Save Excel file to memory
+    output = BytesIO()
+    workbook.save(output)
+    output.seek(0)
+
+    response = HttpResponse(
+        output.getvalue(),
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+
+    response['Content-Disposition'] = (
+        f'attachment; filename="Attendance_Report_{student.matric_number}.xlsx"'
+    )
+
+    return response

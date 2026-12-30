@@ -1,4 +1,4 @@
-```html
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -386,16 +386,23 @@
             </div>
 
             <!-- PDF Download Button -->
-            <div class="download-section">
-                <a
-                    href="{% url 'export_student_attendance_pdf' %}?matric_number={{ student.matric_number|urlencode }}"
-                    class="download-btn"
-                >
-                    Download Attendance Report (PDF)
-                </a>
-            </div>
+           <div class="download-section">
 
-        </div>
+    <a
+        href="{% url 'export_student_attendance_pdf' %}?matric_number={{ student.matric_number|urlencode }}"
+        class="download-btn"
+    >
+        Download Attendance Report (PDF)
+    </a>
+
+    <a
+        href="{% url 'export_student_attendance_excel' %}?matric_number={{ student.matric_number|urlencode }}"
+        class="download-btn"
+    >
+        Download Attendance Report (Excel)
+    </a>
+
+</div>
 
         <!-- Attendance Statistics -->
         <div class="stats">
@@ -523,4 +530,3 @@
 
 </body>
 </html>
-```
