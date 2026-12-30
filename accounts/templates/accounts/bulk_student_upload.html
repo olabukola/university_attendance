@@ -1,0 +1,384 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Bulk Student Upload | EL-Amin University</title>
+
+    <style>
+        :root {
+            --primary: #4A0D16;
+            --primary-light: #70212D;
+            --background: #F5EDEE;
+            --white: #FFFFFF;
+            --text: #333333;
+            --muted: #777777;
+            --border: #E5D5D8;
+            --success-bg: #E8F5E9;
+            --error-bg: #FCE8E6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 16px;
+            background: var(--background);
+            font-family: Arial, sans-serif;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .logo {
+            width: 85px;
+            height: 85px;
+            object-fit: contain;
+            margin-bottom: 10px;
+        }
+
+        .header h1 {
+            color: var(--primary);
+            font-size: 25px;
+            margin: 5px 0;
+        }
+
+        .header p {
+            color: var(--muted);
+            margin: 5px 0;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+        }
+
+        .card h2 {
+            color: var(--primary);
+            margin-top: 0;
+            font-size: 21px;
+        }
+
+        .description {
+            color: var(--muted);
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 9px;
+        }
+
+        select,
+        input[type="file"] {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: #FFFFFF;
+            font-size: 14px;
+        }
+
+        select:focus,
+        input:focus {
+            outline: 2px solid var(--primary-light);
+            border-color: var(--primary);
+        }
+
+        .button {
+            display: inline-block;
+            padding: 13px 20px;
+            border: none;
+            border-radius: 7px;
+            background: var(--primary);
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .button:hover {
+            background: var(--primary-light);
+        }
+
+        .template-button {
+            background: #FFFFFF;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .template-button:hover {
+            background: var(--background);
+        }
+
+        .instructions {
+            margin-top: 28px;
+            padding: 20px;
+            background: #FAF6F7;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            line-height: 1.7;
+        }
+
+        .instructions h3 {
+            color: var(--primary);
+            margin-top: 0;
+        }
+
+        .instructions ul {
+            padding-left: 22px;
+        }
+
+        .alert {
+            padding: 14px;
+            margin-bottom: 20px;
+            border-radius: 7px;
+            line-height: 1.5;
+        }
+
+        .alert-error {
+            background: var(--error-bg);
+            color: #A12622;
+        }
+
+        .alert-success {
+            background: var(--success-bg);
+            color: #256029;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 22px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .note {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 8px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 18px 12px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 21px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .button {
+                text-align: center;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <img
+            src="{% static 'accounts/images/university_logo.png' %}"
+            alt="EL-Amin University Logo"
+            class="logo"
+        >
+
+        <h1>EL-Amin University, Minna</h1>
+        <p>University Attendance Management System</p>
+    </div>
+
+    <div class="card">
+
+        <h2>Bulk Student Account Upload</h2>
+
+        <p class="description">
+            Upload an Excel spreadsheet to create student accounts
+            and register the students for a selected course offering.
+        </p>
+
+        {% if error %}
+            <div class="alert alert-error">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-success">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form
+            method="POST"
+            action="{% url 'bulk_student_upload' %}"
+            enctype="multipart/form-data"
+        >
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="course_offering">
+                    Select Course Offering
+                </label>
+
+                <select
+                    name="course_offering"
+                    id="course_offering"
+                    required
+                >
+                    <option value="">-- Select a course offering --</option>
+
+                    {% for offering in course_offerings %}
+                        <option value="{{ offering.id }}">
+                            {{ offering.course.code }}
+                            - {{ offering.course.title }}
+                            ({{ offering.academic_session.name }})
+                        </option>
+                    {% empty %}
+                        <option value="" disabled>
+                            No active course offerings available
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <p class="note">
+                    Select the course for which the uploaded students
+                    should be registered.
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="student_file">
+                    Select Excel File (.xlsx)
+                </label>
+
+                <input
+                    type="file"
+                    name="student_file"
+                    id="student_file"
+                    accept=".xlsx"
+                    required
+                >
+
+                <p class="note">
+                    Maximum file size: 5 MB. Maximum records: 1,000 students.
+                </p>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="button">
+                    Upload Students
+                </button>
+
+                <a
+                    href="{% url 'download_student_template' %}"
+                    class="button template-button"
+                >
+                    Download Excel Template
+                </a>
+            </div>
+        </form>
+
+        <div class="instructions">
+
+            <h3>Excel Upload Instructions</h3>
+
+            Download the official Excel template and complete the
+            required student information.
+
+            <p><strong>Required columns:</strong></p>
+
+            <ul>
+                <li>first_name</li>
+                <li>last_name</li>
+                <li>email</li>
+                <li>matric_number</li>
+                <li>department_code</li>
+                <li>level</li>
+            </ul>
+
+            <p><strong>Optional column:</strong></p>
+
+            <ul>
+                <li>phone_number</li>
+            </ul>
+
+            <p>
+                <strong>Important:</strong> Use the actual department
+                codes and valid student levels recorded in the university
+                system. Replace the sample information in the template
+                with the students' details.
+            </p>
+
+            <p>
+                A result spreadsheet will be generated after processing.
+                It will show successful and failed records. Temporary
+                passwords for successfully created accounts will be
+                included in that spreadsheet.
+            </p>
+
+            <p>
+                Keep the result spreadsheet confidential because it
+                contains student login credentials.
+            </p>
+
+        </div>
+
+        <a href="{% url 'dashboard' %}" class="back-link">
+            &larr; Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>
