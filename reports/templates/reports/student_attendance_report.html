@@ -1,0 +1,526 @@
+```html
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Attendance Report | EL-Amin University</title>
+
+    <style>
+        :root {
+            --primary: #4A0D16;
+            --primary-light: #70212D;
+            --background: #F5EDEE;
+            --white: #FFFFFF;
+            --text: #333333;
+            --muted: #777777;
+            --border: #E8DADD;
+            --success: #198754;
+            --warning: #D97706;
+            --danger: #DC3545;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            background: var(--white);
+            padding: 22px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 25px;
+            border-left: 5px solid var(--primary);
+        }
+
+        .university-logo {
+            width: 75px;
+            height: 75px;
+            object-fit: contain;
+        }
+
+        .header h1 {
+            color: var(--primary);
+            margin: 0 0 7px;
+            font-size: 23px;
+        }
+
+        .header p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .navigation {
+            margin-bottom: 20px;
+        }
+
+        .navigation a {
+            display: inline-block;
+            text-decoration: none;
+            background: var(--primary);
+            color: white;
+            padding: 11px 17px;
+            border-radius: 6px;
+            margin-right: 8px;
+            font-size: 14px;
+        }
+
+        .navigation a:hover {
+            background: var(--primary-light);
+        }
+
+        .panel {
+            background: var(--white);
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .panel h2 {
+            color: var(--primary);
+            margin-top: 0;
+            font-size: 19px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-form input {
+            flex: 1;
+            min-width: 220px;
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .search-form button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 13px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .search-form button:hover {
+            background: var(--primary-light);
+        }
+
+        .student-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+        }
+
+        .info-item {
+            padding: 15px;
+            background: #FAF5F6;
+            border-radius: 8px;
+        }
+
+        .info-item span {
+            display: block;
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .info-item strong {
+            color: var(--primary);
+            font-size: 15px;
+        }
+
+        /* PDF Download Button */
+        .download-section {
+            margin-top: 22px;
+        }
+
+        .download-btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 13px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.2s ease;
+        }
+
+        .download-btn:hover {
+            background: var(--primary-light);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 10px;
+            border-bottom: 4px solid var(--primary);
+        }
+
+        .stat-card span {
+            display: block;
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card strong {
+            font-size: 25px;
+            color: var(--primary);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+        }
+
+        tr:hover td {
+            background: #FCF8F9;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-good {
+            background: #D1E7DD;
+            color: #0F5132;
+        }
+
+        .status-warning {
+            background: #FFF3CD;
+            color: #856404;
+        }
+
+        .status-danger {
+            background: #F8D7DA;
+            color: #842029;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: var(--muted);
+        }
+
+        .message {
+            padding: 13px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            background: #F8D7DA;
+            color: #842029;
+        }
+
+        .footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            padding: 20px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .header {
+                padding: 15px;
+            }
+
+            .university-logo {
+                width: 55px;
+                height: 55px;
+            }
+
+            .header h1 {
+                font-size: 17px;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- University Header -->
+    <div class="header">
+
+        <img
+            src="{% static 'accounts/images/university_logo.png' %}"
+            alt="EL-Amin University Logo"
+            class="university-logo"
+        >
+
+        <div>
+            <h1>EL-Amin University, Minna</h1>
+            <p>Student Attendance Management System</p>
+            <p>Individual Student Attendance Report</p>
+        </div>
+
+    </div>
+
+    <!-- Navigation -->
+    <div class="navigation">
+        <a href="{% url 'attendance_report' %}">
+            Attendance Overview
+        </a>
+
+        <a href="{% url 'dashboard' %}">
+            Dashboard
+        </a>
+    </div>
+
+    <!-- Search Section -->
+    <div class="panel">
+
+        <h2>Search Student Attendance</h2>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="GET" class="search-form">
+
+            <input
+                type="text"
+                name="matric_number"
+                placeholder="Enter student's matriculation number"
+                value="{{ matric_number }}"
+                required
+            >
+
+            <button type="submit">Generate Report</button>
+
+        </form>
+
+    </div>
+
+    {% if student %}
+
+        <!-- Student Information -->
+        <div class="panel">
+
+            <h2>Student Information</h2>
+
+            <div class="student-info">
+
+                <div class="info-item">
+                    <span>Student Name</span>
+                    <strong>{{ student.user.get_full_name|default:student.user.email }}</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Matriculation Number</span>
+                    <strong>{{ student.matric_number }}</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Department</span>
+                    <strong>{{ student.department }}</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Level</span>
+                    <strong>{{ student.level }}</strong>
+                </div>
+
+            </div>
+
+            <!-- PDF Download Button -->
+            <div class="download-section">
+                <a
+                    href="{% url 'export_student_attendance_pdf' %}?matric_number={{ student.matric_number|urlencode }}"
+                    class="download-btn"
+                >
+                    Download Attendance Report (PDF)
+                </a>
+            </div>
+
+        </div>
+
+        <!-- Attendance Statistics -->
+        <div class="stats">
+
+            <div class="stat-card">
+                <span>Eligible Sessions</span>
+                <strong>{{ total_sessions }}</strong>
+            </div>
+
+            <div class="stat-card">
+                <span>Total Attended</span>
+                <strong>{{ total_attended }}</strong>
+            </div>
+
+            <div class="stat-card">
+                <span>Present</span>
+                <strong>{{ total_present }}</strong>
+            </div>
+
+            <div class="stat-card">
+                <span>Late</span>
+                <strong>{{ total_late }}</strong>
+            </div>
+
+            <div class="stat-card">
+                <span>Absent</span>
+                <strong>{{ total_absent }}</strong>
+            </div>
+
+            <div class="stat-card">
+                <span>Attendance Percentage</span>
+                <strong>{{ attendance_percentage }}%</strong>
+            </div>
+
+        </div>
+
+        <!-- Course Attendance Details -->
+        <div class="panel">
+
+            <h2>Course Attendance Breakdown</h2>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Course Code</th>
+                            <th>Course Title</th>
+                            <th>Academic Session</th>
+                            <th>Sessions</th>
+                            <th>Attended</th>
+                            <th>Absent</th>
+                            <th>Present</th>
+                            <th>Late</th>
+                            <th>Percentage</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for report in course_reports %}
+
+                            <tr>
+                                <td>{{ report.course.code }}</td>
+                                <td>{{ report.course.title }}</td>
+                                <td>{{ report.academic_session }}</td>
+                                <td>{{ report.expected }}</td>
+                                <td>{{ report.attended }}</td>
+                                <td>{{ report.absent }}</td>
+                                <td>{{ report.present }}</td>
+                                <td>{{ report.late }}</td>
+
+                                <td>
+                                    {% if report.percentage >= 75 %}
+                                        <span class="status status-good">
+                                            {{ report.percentage }}%
+                                        </span>
+                                    {% elif report.percentage >= 50 %}
+                                        <span class="status status-warning">
+                                            {{ report.percentage }}%
+                                        </span>
+                                    {% else %}
+                                        <span class="status status-danger">
+                                            {{ report.percentage }}%
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="9" class="empty">
+                                    No attendance sessions found for this student's registered courses.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    {% elif matric_number %}
+
+        <div class="panel">
+            <p class="empty">
+                No attendance report is available for the supplied matriculation number.
+            </p>
+        </div>
+
+    {% endif %}
+
+    <div class="footer">
+        EL-Amin University, Minna | Student Attendance Management System
+    </div>
+
+</div>
+
+</body>
+</html>
+```

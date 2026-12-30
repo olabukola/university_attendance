@@ -1,0 +1,435 @@
+```html
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Attendance Reports | EL-Amin University</title>
+
+    <style>
+        :root {
+            --primary: #4A0D16;
+            --primary-light: #70212D;
+            --background: #F5EDEE;
+            --white: #FFFFFF;
+            --text: #292929;
+            --muted: #777777;
+            --border: #E8DADD;
+            --success: #187642;
+            --danger: #B42318;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 18px 35px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        header img {
+            width: 70px;
+            height: 70px;
+            object-fit: contain;
+            background: white;
+            border-radius: 8px;
+            padding: 4px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        header p {
+            margin: 7px 0 0;
+            color: #F0DDE0;
+            font-size: 14px;
+        }
+
+        main {
+            padding: 30px;
+            max-width: 1400px;
+            margin: auto;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .top-bar h2 {
+            color: var(--primary);
+            margin: 0;
+            font-size: 25px;
+        }
+
+        .top-bar p {
+            color: var(--muted);
+            margin: 8px 0 0;
+            font-size: 14px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            transition: background 0.2s ease;
+        }
+
+        .btn:hover {
+            background: var(--primary-light);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: #F0DDE0;
+            color: var(--primary);
+        }
+
+        .section-title {
+            color: var(--primary);
+            margin: 25px 0 15px;
+            font-size: 19px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(180px, 1fr));
+            gap: 18px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 22px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+        }
+
+        .stat-card p {
+            color: var(--muted);
+            font-size: 14px;
+            margin: 0 0 12px;
+        }
+
+        .stat-card h2 {
+            color: var(--primary);
+            font-size: 30px;
+            margin: 0;
+        }
+
+        .panel {
+            background: white;
+            padding: 22px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            margin-top: 28px;
+            overflow-x: auto;
+        }
+
+        .panel h3 {
+            color: var(--primary);
+            margin-top: 0;
+            margin-bottom: 18px;
+            font-size: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 14px 10px;
+            text-align: left;
+            border-bottom: 1px solid #EEEEEE;
+            font-size: 13px;
+        }
+
+        th {
+            color: var(--primary);
+            background: #FAF5F6;
+            font-weight: bold;
+        }
+
+        tbody tr:hover {
+            background: #FCF8F9;
+        }
+
+        .open {
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .closed {
+            color: var(--muted);
+            font-weight: bold;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--muted);
+            padding: 25px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 800px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(140px, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 15px;
+                gap: 12px;
+            }
+
+            header img {
+                width: 55px;
+                height: 55px;
+            }
+
+            header h1 {
+                font-size: 17px;
+            }
+
+            header p {
+                font-size: 12px;
+            }
+
+            main {
+                padding: 18px;
+            }
+
+            .top-bar {
+                align-items: flex-start;
+            }
+
+            .top-bar h2 {
+                font-size: 21px;
+            }
+
+            .actions {
+                width: 100%;
+            }
+
+            .btn {
+                text-align: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-card p {
+                font-size: 12px;
+            }
+
+            .stat-card h2 {
+                font-size: 24px;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 350px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <img
+        src="{% static 'accounts/images/university_logo.png' %}"
+        alt="EL-Amin University Logo"
+    >
+
+    <div>
+        <h1>EL-Amin University, Minna</h1>
+        <p>University Attendance Management System</p>
+    </div>
+</header>
+
+<main>
+
+    <div class="top-bar">
+
+        <div>
+            <h2>Attendance Reports</h2>
+            <p>Administrative attendance monitoring and summary.</p>
+        </div>
+
+        <div class="actions">
+            <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                Back to Dashboard
+            </a>
+
+            <a href="{% url 'student_attendance_report' %}" class="btn">
+                Student Attendance Reports
+            </a>
+        </div>
+
+    </div>
+
+    <h3 class="section-title">Attendance Summary</h3>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <p>Total Attendance Sessions</p>
+            <h2>{{ total_sessions|default:0 }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Open Sessions</p>
+            <h2>{{ open_sessions|default:0 }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Closed Sessions</p>
+            <h2>{{ closed_sessions|default:0 }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Attendance Records</p>
+            <h2>{{ total_records|default:0 }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Present Records</p>
+            <h2>{{ present_records|default:0 }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Late Records</p>
+            <h2>{{ late_records|default:0 }}</h2>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h3>Recent Attendance Sessions</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Course</th>
+                    <th>Session Title</th>
+                    <th>Lecturer</th>
+                    <th>Academic Session</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for session in recent_sessions %}
+
+                <tr>
+                    <td>
+                        {{ session.course_offering.course.code }}
+                    </td>
+
+                    <td>{{ session.title }}</td>
+
+                    <td>
+                        {{ session.course_offering.lecturer.user.get_full_name|default:session.course_offering.lecturer.user.email }}
+                    </td>
+
+                    <td>
+                        {{ session.course_offering.academic_session.name }}
+                    </td>
+
+                    <td>{{ session.session_date|date:"d M Y" }}</td>
+
+                    <td>
+                        {% if session.is_open %}
+                            <span class="open">Open</span>
+                        {% else %}
+                            <span class="closed">Closed</span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        No attendance sessions available.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</main>
+
+<footer>
+    EL-Amin University, Minna<br>
+    University Attendance Management System
+</footer>
+
+</body>
+</html>
+```
