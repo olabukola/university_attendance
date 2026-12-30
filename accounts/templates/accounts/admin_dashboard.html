@@ -330,6 +330,10 @@
                 Attendance Management
             </a>
 
+            <a href="{% url 'bulk_student_upload' %}">
+                Bulk Student Upload
+            </a>
+
             <a href="{% url 'attendance_report' %}">
                 Attendance Overview Report
             </a>
@@ -563,6 +567,10 @@
 
                     <a href="/admin/attendance/" class="btn">
                         Attendance Records
+                    </a>
+
+                    <a href="{% url 'bulk_student_upload' %}" class="btn">
+                        Bulk Student Upload
                     </a>
 
                     <a href="{% url 'attendance_report' %}" class="btn">
