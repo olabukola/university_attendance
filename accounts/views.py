@@ -3,6 +3,8 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth import update_session_auth_hash
 
 from accounts.models import User, StudentProfile, LecturerProfile
 from academics.models import (
@@ -20,6 +22,10 @@ from attendance.models import AttendanceSession, AttendanceRecord
 def login_view(request):
 
     if request.user.is_authenticated:
+
+        if request.user.must_change_password:
+            return redirect('force_password_change')
+
         return redirect('dashboard')
 
     if request.method == 'POST':
@@ -37,6 +43,9 @@ def login_view(request):
 
             login(request, user)
 
+            if user.must_change_password:
+                return redirect('force_password_change')
+
             return redirect('dashboard')
 
         messages.error(
@@ -48,7 +57,50 @@ def login_view(request):
 
 
 @login_required
+def force_password_change(request):
+
+    if not request.user.must_change_password:
+        return redirect('dashboard')
+
+    if request.method == 'POST':
+
+        form = PasswordChangeForm(
+            user=request.user,
+            data=request.POST
+        )
+
+        if form.is_valid():
+
+            user = form.save()
+
+            user.must_change_password = False
+            user.save(update_fields=['must_change_password'])
+
+            update_session_auth_hash(request, user)
+
+            messages.success(
+                request,
+                'Your password has been changed successfully.'
+            )
+
+            return redirect('dashboard')
+
+    else:
+
+        form = PasswordChangeForm(user=request.user)
+
+    return render(
+        request,
+        'accounts/change_password.html',
+        {'form': form}
+    )
+
+
+@login_required
 def dashboard(request):
+
+    if request.user.must_change_password:
+        return redirect('force_password_change')
 
     role = request.user.role
 

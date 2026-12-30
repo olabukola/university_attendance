@@ -34,6 +34,7 @@ class User(AbstractUser):
         STUDENT = 'STUDENT', 'Student'
 
     username = None
+
     email = models.EmailField(unique=True)
 
     role = models.CharField(
@@ -46,6 +47,10 @@ class User(AbstractUser):
         max_length=20,
         blank=True,
         null=True
+    )
+
+    must_change_password = models.BooleanField(
+        default=False
     )
 
     objects = UserManager()
