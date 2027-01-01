@@ -1,0 +1,255 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Production Academic Diagnostic | EL-Amin University</title>
+
+    <style>
+        :root {
+            --primary: #4A0D16;
+            --primary-light: #70212D;
+            --background: #f5f6f8;
+            --white: #ffffff;
+            --text: #252525;
+            --muted: #666666;
+            --border: #e2e2e2;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: var(--background);
+            color: var(--text);
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+            font-size: 24px;
+        }
+
+        .header p {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .notice {
+            background: #fff8e6;
+            border: 1px solid #e8d49b;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .summary-card h2 {
+            color: var(--muted);
+            font-size: 14px;
+            margin: 0 0 10px;
+        }
+
+        .summary-card strong {
+            color: var(--primary);
+            font-size: 30px;
+        }
+
+        .section {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-bottom: 25px;
+        }
+
+        .section h2 {
+            color: var(--primary);
+            font-size: 19px;
+            margin-top: 0;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 550px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        th {
+            background: #f5f1f2;
+            color: var(--primary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .empty {
+            color: var(--muted);
+            padding: 15px 0;
+        }
+
+        .footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .section {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>Production Faculty and Department Diagnostic</h1>
+        <p>EL-Amin University, Minna</p>
+    </div>
+
+    <div class="notice">
+        <strong>Read-only diagnostic:</strong>
+        This page displays faculty and department records currently
+        stored in the production database. It does not create, edit,
+        or delete any records.
+    </div>
+
+    <div class="summary">
+        <div class="summary-card">
+            <h2>Total Faculties</h2>
+            <strong>{{ total_faculties }}</strong>
+        </div>
+
+        <div class="summary-card">
+            <h2>Total Departments</h2>
+            <strong>{{ total_departments }}</strong>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Faculty Records</h2>
+
+        {% if faculties %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Faculty Name</th>
+                            <th>Faculty Code</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for faculty in faculties %}
+                            <tr>
+                                <td>{{ faculty.id }}</td>
+                                <td>{{ faculty.name }}</td>
+                                <td>{{ faculty.code }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty">No faculty records found.</p>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h2>Department Records</h2>
+
+        {% if departments %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Department Name</th>
+                            <th>Department Code</th>
+                            <th>Faculty</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for department in departments %}
+                            <tr>
+                                <td>{{ department.id }}</td>
+                                <td>{{ department.name }}</td>
+                                <td>{{ department.code }}</td>
+                                <td>{{ department.faculty.name }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty">No department records found.</p>
+        {% endif %}
+    </div>
+
+    <div class="footer">
+        EL-Amin University, Minna | Production Database Inspection
+    </div>
+
+</div>
+</body>
+</html>

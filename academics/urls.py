@@ -85,4 +85,12 @@ urlpatterns = [
         name='delete_course'
     ),
 
+    # TEMPORARY PRODUCTION DATABASE DIAGNOSTIC
+    path(
+        'diagnostic/academic-records/',
+        views.production_academic_diagnostic,
+        name='production_academic_diagnostic'
+    ),
+
+
 ]

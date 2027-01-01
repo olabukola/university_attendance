@@ -816,3 +816,67 @@ def course_registration_report(request):
         'academics/course_registration_report.html',
         context
     )
+
+@login_required
+def production_academic_diagnostic(request):
+
+    if request.user.role != 'ADMIN' or not request.user.is_superuser:
+        messages.error(
+            request,
+            'You are not authorised to access this diagnostic page.'
+        )
+        return redirect('dashboard')
+
+    faculties = Faculty.objects.all().order_by('name')
+
+    departments = Department.objects.select_related(
+        'faculty'
+    ).order_by(
+        'faculty__name',
+        'name'
+    )
+
+    context = {
+        'faculties': faculties,
+        'departments': departments,
+        'total_faculties': faculties.count(),
+        'total_departments': departments.count(),
+    }
+
+    return render(
+        request,
+        'academics/production_academic_diagnostic.html',
+        context
+    )
+
+@login_required
+def production_academic_diagnostic(request):
+
+    if request.user.role != 'ADMIN' or not request.user.is_superuser:
+        messages.error(
+            request,
+            'You are not authorised to access this diagnostic page.'
+        )
+        return redirect('dashboard')
+
+    faculties = Faculty.objects.all().order_by('name')
+
+    departments = Department.objects.select_related(
+        'faculty'
+    ).order_by(
+        'faculty__name',
+        'name'
+    )
+
+    context = {
+        'faculties': faculties,
+        'departments': departments,
+        'total_faculties': faculties.count(),
+        'total_departments': departments.count(),
+    }
+
+    return render(
+        request,
+        'academics/production_academic_diagnostic.html',
+        context
+    )
