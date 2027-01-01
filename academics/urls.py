@@ -4,7 +4,7 @@ from . import views
 from . import bulk_course_upload_views
 from . import bulk_course_registration_views
 from . import course_allocation_views
-
+from . import production_restore_views
 
 urlpatterns = [
 
@@ -92,5 +92,10 @@ urlpatterns = [
         name='production_academic_diagnostic'
     ),
 
-
+    # TEMPORARY PRODUCTION ACADEMIC RESTORATION
+    path(
+        'restore/academic-records/',
+        production_restore_views.restore_production_academic_records,
+        name='restore_production_academic_records'
+    ),
 ]
