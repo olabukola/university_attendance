@@ -1,5 +1,7 @@
+
 from django import forms
 from django.utils import timezone
+
 from academics.models import CourseOffering
 from .models import AttendanceSession
 
@@ -42,8 +44,11 @@ class AttendanceSessionForm(forms.ModelForm):
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
 
-        # Interpret entered datetime values using Nigerian local time.
-        for field_name in ['start_time', 'end_time', 'qr_expires_at']:
+        for field_name in [
+            'start_time',
+            'end_time',
+            'qr_expires_at'
+        ]:
             self.fields[field_name].input_formats = [
                 '%Y-%m-%dT%H:%M'
             ]
@@ -53,18 +58,35 @@ class AttendanceSessionForm(forms.ModelForm):
                 CourseOffering.objects.filter(
                     lecturer__user=user,
                     is_active=True
+                ).select_related(
+                    'course',
+                    'academic_session'
                 )
             )
+
+        elif user and user.role == 'ADMIN':
+            self.fields['course_offering'].queryset = (
+                CourseOffering.objects.filter(
+                    is_active=True
+                ).select_related(
+                    'course',
+                    'academic_session'
+                )
+            )
+
         else:
             self.fields['course_offering'].queryset = (
-                CourseOffering.objects.filter(is_active=True)
+                CourseOffering.objects.none()
             )
 
     def clean_start_time(self):
         value = self.cleaned_data['start_time']
 
         if timezone.is_naive(value):
-            value = timezone.make_aware(value, timezone.get_current_timezone())
+            value = timezone.make_aware(
+                value,
+                timezone.get_current_timezone()
+            )
 
         return value
 
@@ -72,7 +94,10 @@ class AttendanceSessionForm(forms.ModelForm):
         value = self.cleaned_data['end_time']
 
         if timezone.is_naive(value):
-            value = timezone.make_aware(value, timezone.get_current_timezone())
+            value = timezone.make_aware(
+                value,
+                timezone.get_current_timezone()
+            )
 
         return value
 

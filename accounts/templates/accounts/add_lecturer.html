@@ -1,0 +1,340 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Lecturer | EL-Amin University</title>
+
+    <style>
+        :root {
+            --primary: #4A0D16;
+            --primary-light: #70212D;
+            --background: #F5EDEE;
+            --white: #ffffff;
+            --text: #333333;
+            --border: #dddddd;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            background: var(--background);
+            font-family: Arial, sans-serif;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+            background: var(--white);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header img {
+            width: 85px;
+            height: 85px;
+            object-fit: contain;
+        }
+
+        .header h2 {
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 13px 22px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 15px;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: var(--primary-light);
+        }
+
+        .back-btn {
+            background: #666;
+            margin-left: 8px;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .help-text {
+            color: #777;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <img
+            src="{% static 'accounts/images/university_logo.png' %}"
+            alt="EL-Amin University Logo"
+        >
+
+        <h2>EL-Amin University, Minna</h2>
+
+        <p>Lecturer Registration</p>
+
+    </div>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label for="first_name">First Name *</label>
+                <input
+                    type="text"
+                    id="first_name"
+                    name="first_name"
+                    value="{{ form_data.first_name|default:'' }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="last_name">Last Name *</label>
+                <input
+                    type="text"
+                    id="last_name"
+                    name="last_name"
+                    value="{{ form_data.last_name|default:'' }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ form_data.email|default:'' }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="phone_number">Phone Number</label>
+                <input
+                    type="text"
+                    id="phone_number"
+                    name="phone_number"
+                    value="{{ form_data.phone_number|default:'' }}"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="staff_id">Staff ID *</label>
+                <input
+                    type="text"
+                    id="staff_id"
+                    name="staff_id"
+                    value="{{ form_data.staff_id|default:'' }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="faculty">Faculty *</label>
+                <select id="faculty" name="faculty" required>
+                    <option value="">Select Faculty</option>
+
+                    {% for faculty in faculties %}
+                        <option
+                            value="{{ faculty.id }}"
+                            {% if form_data.faculty == faculty.id|stringformat:"s" %}selected{% endif %}
+                        >
+                            {{ faculty.name }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="department">Department *</label>
+
+                <select id="department" name="department" required>
+                    <option value="">Select Department</option>
+
+                    {% for department in departments %}
+                        <option
+                            value="{{ department.id }}"
+                            data-faculty="{{ department.faculty_id }}"
+                            {% if form_data.department == department.id|stringformat:"s" %}selected{% endif %}
+                        >
+                            {{ department.name }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="password">Temporary Password *</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    minlength="8"
+                    required
+                >
+
+                <p class="help-text">
+                    Minimum of 8 characters. The lecturer will be required
+                    to change this password at first login.
+                </p>
+            </div>
+
+        </div>
+
+        <button type="submit" class="btn">
+            Register Lecturer
+        </button>
+
+        <a href="{% url 'dashboard' %}" class="btn back-btn">
+            Back to Dashboard
+        </a>
+
+    </form>
+
+</div>
+
+<script>
+    const facultySelect = document.getElementById('faculty');
+    const departmentSelect = document.getElementById('department');
+
+    function filterDepartments() {
+
+        const selectedFaculty = facultySelect.value;
+
+        Array.from(departmentSelect.options).forEach(option => {
+
+            if (!option.value) {
+                option.hidden = false;
+                return;
+            }
+
+            const matchesFaculty =
+                option.dataset.faculty === selectedFaculty;
+
+            option.hidden = !matchesFaculty;
+        });
+
+        if (
+            departmentSelect.selectedOptions.length &&
+            departmentSelect.selectedOptions[0].hidden
+        ) {
+            departmentSelect.value = '';
+        }
+    }
+
+    facultySelect.addEventListener('change', filterDepartments);
+
+    filterDepartments();
+</script>
+
+</body>
+</h

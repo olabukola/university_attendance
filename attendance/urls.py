@@ -1,9 +1,11 @@
-
+﻿
 from django.urls import path
 from . import views
+from . import record_views
 
 urlpatterns = [
 
+    # ATTENDANCE SESSION MANAGEMENT
     path(
         'create/',
         views.create_attendance_session,
@@ -28,10 +30,23 @@ urlpatterns = [
         name='attendance_session_qr'
     ),
 
+    # STUDENT ATTENDANCE
     path(
         'mark/<uuid:token>/',
         views.mark_attendance,
         name='mark_attendance'
     ),
 
+    # ATTENDANCE RECORDS
+    path(
+        'records/',
+        record_views.attendance_records,
+        name='attendance_records'
+    ),
+path(
+    'sessions/<int:session_id>/update-status/',
+    views.update_attendance_session_status,
+    name='update_attendance_session_status'
+),
+    
 ]

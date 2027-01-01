@@ -1,0 +1,532 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Individual Course Registration | EL-Amin University</title>
+
+    <style>
+        :root {
+            --primary: #4A0D16;
+            --primary-light: #70212D;
+            --background: #F5EDEE;
+            --white: #FFFFFF;
+            --text: #292929;
+            --muted: #777777;
+            --border: #E8DADD;
+            --success: #e6f4ea;
+            --error: #fce8e6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 17px 5%;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        header img {
+            width: 55px;
+            height: 55px;
+            object-fit: contain;
+            background: white;
+            border-radius: 6px;
+        }
+
+        header h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        header p {
+            margin: 5px 0 0;
+            font-size: 13px;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 950px;
+            margin: 30px auto;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        h2, h3 {
+            color: var(--primary);
+        }
+
+        .top h2 {
+            margin-bottom: 5px;
+        }
+
+        .top p {
+            margin-top: 0;
+            color: var(--muted);
+        }
+
+        .back {
+            background: var(--primary);
+            color: white;
+            padding: 11px 16px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 25px;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            background: white;
+            font-size: 14px;
+        }
+
+        .course-list {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            max-height: 350px;
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        .course-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 5px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+        }
+
+        .course-item:last-child {
+            border-bottom: none;
+        }
+
+        .course-item input {
+            margin-top: 3px;
+        }
+
+        .course-details {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .course-details small {
+            display: block;
+            color: var(--muted);
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        button {
+            border: none;
+            padding: 13px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .submit {
+            background: var(--primary);
+            color: white;
+        }
+
+        .submit:hover {
+            background: var(--primary-light);
+        }
+
+        .cancel {
+            background: #EEEEEE;
+            color: var(--text);
+            text-decoration: none;
+            padding: 13px 20px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+
+        .messages {
+            margin-bottom: 18px;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            background: var(--success);
+            border: 1px solid #b7dfc1;
+            color: #245b32;
+        }
+
+        .message.error {
+            background: var(--error);
+            border-color: #f5c2c0;
+            color: #9b2424;
+        }
+
+        .message.warning {
+            background: #fff4d6;
+            border-color: #f2d58a;
+            color: #775500;
+        }
+
+        .empty {
+            color: var(--muted);
+            text-align: center;
+            padding: 20px;
+        }
+
+        .selection-info {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 10px 0;
+        }
+
+        @media (max-width: 600px) {
+            .panel {
+                padding: 17px;
+            }
+
+            header h2 {
+                font-size: 17px;
+            }
+
+            .back {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <img src="{% static 'accounts/images/university_logo.png' %}"
+         alt="EL-Amin University Logo">
+
+    <div>
+        <h2>EL-Amin University, Minna</h2>
+        <p>University Attendance Management System</p>
+    </div>
+</header>
+
+<main class="container">
+
+    <div class="top">
+        <div>
+            <h2>Individual Course Registration</h2>
+            <p>Assign courses to an individual student.</p>
+        </div>
+
+        <a href="{% url 'course_registration_management' %}" class="back">
+            Back to Registration Management
+        </a>
+    </div>
+
+    <section class="panel">
+
+        {% if messages %}
+        <div class="messages" aria-live="polite">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="POST"
+              action="{% url 'individual_course_registration' %}">
+
+            {% csrf_token %}
+
+            <div class="field">
+                <label for="student">Select Student</label>
+
+                <select name="student" id="student" required>
+                    <option value="">Select student</option>
+
+                    {% for student in students %}
+                    <option value="{{ student.id }}"
+                        {% if request.POST.student == student.id|stringformat:"s" %}selected{% endif %}>
+                        {{ student.matric_number }} -
+                        {{ student.user.get_full_name }} -
+                        {{ student.department.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="academic_session">Academic Session</label>
+
+                <select name="academic_session"
+                        id="academic_session" required>
+
+                    <option value="">Select academic session</option>
+
+                    {% for session in sessions %}
+                    <option value="{{ session.id }}"
+                        {% if request.POST.academic_session == session.id|stringformat:"s" %}selected{% elif not request.POST.academic_session and session.is_current %}selected{% endif %}>
+                        {{ session.name }}
+                        {% if session.is_current %}(Current){% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="semester">Semester</label>
+
+                <select name="semester" id="semester" required>
+                    <option value="">Select semester</option>
+
+                    {% for semester in semesters %}
+                    <option value="{{ semester.id }}"
+                        {% if request.POST.semester == semester.id|stringformat:"s" %}selected{% endif %}>
+                        {{ semester.get_name_display }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+
+                <label>Select Courses</label>
+
+                <div style="margin-bottom: 12px;">
+
+                    <button type="button"
+                            class="cancel"
+                            onclick="selectAllCourses(true)">
+                        Select All
+                    </button>
+
+                    <button type="button"
+                            class="cancel"
+                            onclick="selectAllCourses(false)">
+                        Clear Selection
+                    </button>
+
+                </div>
+
+                <p class="selection-info" id="selectionInfo">
+                    Select an academic session and semester to display available courses.
+                </p>
+
+                <div class="course-list" id="courseList">
+
+                    {% for offering in offerings %}
+
+                    <label class="course-item"
+                           data-session="{{ offering.academic_session_id }}"
+                           data-semester="{{ offering.course.semester_id }}">
+
+                        <input type="checkbox"
+                               name="offerings"
+                               value="{{ offering.id }}"
+                               class="course-checkbox">
+
+                        <span class="course-details">
+
+                            <strong>
+                                {{ offering.course.code }} -
+                                {{ offering.course.title }}
+                            </strong>
+
+                            <small>
+                                Department:
+                                {{ offering.course.department.name }}
+                            </small>
+
+                            <small>
+                                Level:
+                                {{ offering.course.level }}
+                            </small>
+
+                            <small>
+                                Semester:
+                                {{ offering.course.semester.get_name_display }}
+                            </small>
+
+                            <small>
+                                Lecturer:
+                                {{ offering.lecturer.user.get_full_name }}
+                            </small>
+
+                            <small>
+                                Session:
+                                {{ offering.academic_session.name }}
+                            </small>
+
+                        </span>
+
+                    </label>
+
+                    {% empty %}
+
+                    <div class="empty">
+                        No active course offerings are available.
+                    </div>
+
+                    {% endfor %}
+
+                    <div class="empty"
+                         id="noMatchingCourses"
+                         style="display: none;">
+                        No active courses are available for the selected academic session and semester.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="actions">
+
+                <button type="submit" class="submit">
+                    Register Selected Courses
+                </button>
+
+                <a href="{% url 'course_registration_management' %}"
+                   class="cancel">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<script>
+
+    const sessionSelect = document.getElementById('academic_session');
+    const semesterSelect = document.getElementById('semester');
+
+    const courseItems = document.querySelectorAll('.course-item');
+    const noMatchingCourses = document.getElementById('noMatchingCourses');
+    const selectionInfo = document.getElementById('selectionInfo');
+
+    function filterCourses() {
+
+        const selectedSession = sessionSelect.value;
+        const selectedSemester = semesterSelect.value;
+
+        let visibleCount = 0;
+
+        courseItems.forEach(function(item) {
+
+            const matchesSession =
+                item.dataset.session === selectedSession;
+
+            const matchesSemester =
+                item.dataset.semester === selectedSemester;
+
+            const shouldDisplay =
+                selectedSession !== '' &&
+                selectedSemester !== '' &&
+                matchesSession &&
+                matchesSemester;
+
+            item.style.display = shouldDisplay ? 'flex' : 'none';
+
+            const checkbox = item.querySelector('.course-checkbox');
+
+            if (!shouldDisplay) {
+                checkbox.checked = false;
+            } else {
+                visibleCount++;
+            }
+
+        });
+
+        if (!selectedSession || !selectedSemester) {
+
+            selectionInfo.textContent =
+                'Select an academic session and semester to display available courses.';
+
+        } else {
+
+            selectionInfo.textContent =
+                visibleCount + ' matching course offering(s) available.';
+
+        }
+
+        noMatchingCourses.style.display =
+            selectedSession && selectedSemester && visibleCount === 0
+                ? 'block'
+                : 'none';
+    }
+
+    function selectAllCourses(selected) {
+
+        courseItems.forEach(function(item) {
+
+            if (item.style.display !== 'none') {
+
+                const checkbox = item.querySelector('.course-checkbox');
+
+                checkbox.checked = selected;
+
+            }
+
+        });
+
+    }
+
+    sessionSelect.addEventListener('change', filterCourses);
+    semesterSelect.addEventListener('change', filterCourses);
+
+    filterCourses();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,637 @@
+﻿
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add New Student | EL-Amin University</title>
+
+    <style>
+        :root {
+            --primary: #4A0D16;
+            --primary-light: #70212D;
+            --background: #F5EDEE;
+            --white: #FFFFFF;
+            --text: #333333;
+            --border: #DDC9CC;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            background: var(--background);
+            font-family: Arial, sans-serif;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: var(--white);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .university-logo {
+            width: 85px;
+            height: 85px;
+            object-fit: contain;
+        }
+
+        .header h2 {
+            color: var(--primary);
+        }
+
+        .section-title {
+            color: var(--primary);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+            margin: 25px 0 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .help-text {
+            color: #777;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            background: #F8D7DA;
+            color: #721C24;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+        }
+
+        .btn-secondary {
+            background: #777;
+            color: white;
+        }
+
+        /* GENERATED CREDENTIALS */
+
+        .credentials-box {
+            margin-top: 25px;
+            padding: 25px;
+            background: #F0F8F1;
+            border: 1px solid #B8DDBD;
+            border-radius: 8px;
+        }
+
+        .credentials-box h3 {
+            color: #22652C;
+            margin-top: 0;
+        }
+
+        .credentials-box p {
+            line-height: 1.6;
+        }
+
+        .credential-item {
+            background: white;
+            border: 1px solid #D6E5D8;
+            border-radius: 5px;
+            padding: 12px;
+            margin: 12px 0;
+        }
+
+        .credential-item strong {
+            display: block;
+            color: #555;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .credential-value {
+            font-size: 15px;
+            font-weight: bold;
+            color: var(--primary);
+            overflow-wrap: anywhere;
+        }
+
+        .password-warning {
+            color: #8A4B00;
+            background: #FFF3CD;
+            padding: 12px;
+            border-radius: 5px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .copy-button {
+            background: #22652C;
+            color: white;
+            margin-top: 10px;
+        }
+
+        .copy-button:hover {
+            background: #174A20;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <img
+            src="{% static 'accounts/images/university_logo.png' %}"
+            alt="EL-Amin University Logo"
+            class="university-logo"
+        >
+
+        <h2>EL-Amin University, Minna</h2>
+
+        <p>University Attendance Management System</p>
+
+        <h3>Add New Student</h3>
+
+    </div>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+
+    {% if created_student %}
+
+        <!-- GENERATED STUDENT LOGIN CREDENTIALS -->
+
+        <div class="credentials-box">
+
+            <h3>Student Account Created Successfully</h3>
+
+            <p>
+                The student account has been created.
+                Please provide the login credentials below to the student.
+            </p>
+
+            <div class="credential-item">
+                <strong>Student Name</strong>
+                <div class="credential-value">
+                    {{ student_credentials.name }}
+                </div>
+            </div>
+
+            <div class="credential-item">
+                <strong>Matriculation Number</strong>
+                <div class="credential-value">
+                    {{ student_credentials.matric_number }}
+                </div>
+            </div>
+
+            <div class="credential-item">
+                <strong>Login Email Address</strong>
+                <div class="credential-value" id="studentEmail">
+                    {{ student_credentials.email }}
+                </div>
+            </div>
+
+            <div class="credential-item">
+                <strong>Temporary Password</strong>
+                <div class="credential-value" id="studentPassword">
+                    {{ student_credentials.temporary_password }}
+                </div>
+            </div>
+
+            <div class="password-warning">
+                <strong>Important:</strong>
+                The student must change this temporary password
+                immediately after the first successful login.
+                Keep these credentials confidential and share them
+                securely with the student.
+            </div>
+
+            <button
+                type="button"
+                class="btn copy-button"
+                onclick="copyCredentials()"
+            >
+                Copy Login Details
+            </button>
+
+            <div id="copyMessage" class="help-text"></div>
+
+        </div>
+
+        <div class="buttons">
+
+            <a
+                href="{% url 'student_management' %}"
+                class="btn btn-secondary"
+            >
+                Student Management
+            </a>
+
+            <a
+                href="{% url 'add_student' %}"
+                class="btn btn-primary"
+            >
+                Register Another Student
+            </a>
+
+        </div>
+
+
+    {% else %}
+
+        <!-- INDIVIDUAL STUDENT REGISTRATION FORM -->
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <h3 class="section-title">Student Information</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label for="first_name">First Name *</label>
+
+                    <input
+                        type="text"
+                        id="first_name"
+                        name="first_name"
+                        value="{{ form_data.first_name|default:'' }}"
+                        required
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="last_name">Last Name *</label>
+
+                    <input
+                        type="text"
+                        id="last_name"
+                        name="last_name"
+                        value="{{ form_data.last_name|default:'' }}"
+                        required
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="email">Email Address *</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        value="{{ form_data.email|default:'' }}"
+                        required
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="phone_number">Phone Number</label>
+
+                    <input
+                        type="tel"
+                        id="phone_number"
+                        name="phone_number"
+                        value="{{ form_data.phone_number|default:'' }}"
+                    >
+
+                </div>
+
+                <div class="form-group full-width">
+
+                    <label for="matric_number">
+                        Matriculation Number *
+                    </label>
+
+                    <input
+                        type="text"
+                        id="matric_number"
+                        name="matric_number"
+                        value="{{ form_data.matric_number|default:'' }}"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+
+            <h3 class="section-title">Academic Information</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label for="faculty">Faculty *</label>
+
+                    <select id="faculty" name="faculty" required>
+
+                        <option value="">Select Faculty</option>
+
+                        {% for faculty in faculties %}
+
+                            <option
+                                value="{{ faculty.id }}"
+                                {% if form_data.faculty == faculty.id|stringformat:"s" %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ faculty.name }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="department">Department *</label>
+
+                    <select
+                        id="department"
+                        name="department"
+                        required
+                        disabled
+                    >
+
+                        <option value="">Select Department</option>
+
+                        {% for department in departments %}
+
+                            <option
+                                value="{{ department.id }}"
+                                data-faculty="{{ department.faculty_id }}"
+                            >
+                                {{ department.name }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group full-width">
+
+                    <label for="level">Academic Level *</label>
+
+                    <select id="level" name="level" required>
+
+                        <option value="">Select Level</option>
+
+                        {% for level in levels %}
+
+                            <option
+                                value="{{ level }}"
+                                {% if form_data.level == level|stringformat:"s" %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ level }} Level
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <h3 class="section-title">Account Information</h3>
+
+            <p class="help-text">
+                The system will automatically generate a secure
+                temporary password after successful registration.
+                The student will be required to change it at first login.
+            </p>
+
+
+            <div class="buttons">
+
+                <a
+                    href="{% url 'student_management' %}"
+                    class="btn btn-secondary"
+                >
+                    Cancel
+                </a>
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                >
+                    Create Student Account
+                </button>
+
+            </div>
+
+        </form>
+
+    {% endif %}
+
+</div>
+
+
+<script>
+
+    // FACULTY AND DEPARTMENT FILTERING
+
+    const facultySelect = document.getElementById('faculty');
+    const departmentSelect = document.getElementById('department');
+
+    if (facultySelect && departmentSelect) {
+
+        const departmentOptions = Array.from(
+            departmentSelect.querySelectorAll('option[data-faculty]')
+        );
+
+        const previouslySelectedDepartment =
+            "{{ form_data.department|default:''|escapejs }}";
+
+        function filterDepartments() {
+
+            const selectedFaculty = facultySelect.value;
+
+            departmentSelect.innerHTML =
+                '<option value="">Select Department</option>';
+
+            departmentOptions.forEach(function(option) {
+
+                if (option.dataset.faculty === selectedFaculty) {
+
+                    const newOption = option.cloneNode(true);
+
+                    if (newOption.value === previouslySelectedDepartment) {
+                        newOption.selected = true;
+                    }
+
+                    departmentSelect.appendChild(newOption);
+
+                }
+
+            });
+
+            departmentSelect.disabled = !selectedFaculty;
+
+        }
+
+        facultySelect.addEventListener(
+            'change',
+            function() {
+                filterDepartments();
+            }
+        );
+
+        filterDepartments();
+
+    }
+
+
+    // COPY STUDENT LOGIN CREDENTIALS
+
+    function copyCredentials() {
+
+        const email = document.getElementById('studentEmail').innerText.trim();
+
+        const password = document.getElementById('studentPassword').innerText.trim();
+
+        const credentials =
+            "EL-Amin University, Minna - Student Login Details\n\n" +
+            "Login Email: " + email + "\n" +
+            "Temporary Password: " + password + "\n\n" +
+            "Please change your temporary password immediately after your first login.";
+
+        const copyMessage = document.getElementById('copyMessage');
+
+        if (navigator.clipboard && window.isSecureContext) {
+
+            navigator.clipboard.writeText(credentials)
+                .then(function() {
+                    copyMessage.innerText =
+                        "Login details copied successfully.";
+                })
+                .catch(function() {
+                    copyMessage.innerText =
+                        "Unable to copy automatically. Please copy the details manually.";
+                });
+
+        } else {
+
+            copyMessage.innerText =
+                "Clipboard access requires a secure connection. Please copy the details manually.";
+
+        }
+
+    }
+
+</script>
+
+</body>
+</html>

@@ -29,9 +29,29 @@ class AttendanceSessionAdmin(admin.ModelAdmin):
     )
 
     readonly_fields = (
+        'course_offering',
+        'title',
+        'session_date',
+        'start_time',
+        'end_time',
+        'is_open',
         'qr_token',
+        'qr_expires_at',
+        'created_by',
         'created_at',
     )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def has_view_permission(self, request, obj=None):
+        return True
 
 
 @admin.register(AttendanceRecord)
@@ -58,4 +78,23 @@ class AttendanceRecordAdmin(admin.ModelAdmin):
         'attendance_session__title',
     )
 
-    readonly_fields = ('marked_at',)
+    readonly_fields = (
+        'student',
+        'attendance_session',
+        'status',
+        'method',
+        'marked_at',
+        'marked_by',
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def has_view_permission(self, request, obj=None):
+        return True

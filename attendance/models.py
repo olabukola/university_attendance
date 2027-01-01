@@ -3,11 +3,17 @@ import uuid
 
 from django.db import models
 from django.conf import settings
+
 from academics.models import CourseOffering
 from accounts.models import StudentProfile
 
 
 class AttendanceSession(models.Model):
+
+    class Status(models.TextChoices):
+        SCHEDULED = 'SCHEDULED', 'Scheduled'
+        COMPLETED = 'COMPLETED', 'Completed'
+        CANCELLED = 'CANCELLED', 'Cancelled'
 
     course_offering = models.ForeignKey(
         CourseOffering,
@@ -24,6 +30,12 @@ class AttendanceSession(models.Model):
     end_time = models.DateTimeField()
 
     is_open = models.BooleanField(default=False)
+
+    session_status = models.CharField(
+        max_length=15,
+        choices=Status.choices,
+        default=Status.SCHEDULED
+    )
 
     qr_token = models.UUIDField(
         default=uuid.uuid4,
@@ -63,7 +75,7 @@ class AttendanceRecord(models.Model):
 
     attendance_session = models.ForeignKey(
         AttendanceSession,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name='records'
     )
 

@@ -1,0 +1,282 @@
+
+{% load static %}
+
+
+<style>
+    .upload-container {
+        max-width: 900px;
+        margin: 35px auto;
+        padding: 30px;
+        background: #FFFFFF;
+        border-radius: 12px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+    }
+
+    .upload-container h2 {
+        color: #4A0D16;
+        margin-bottom: 10px;
+    }
+
+    .upload-description {
+        color: #777;
+        margin-bottom: 25px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #292929;
+    }
+
+    .form-group select,
+    .form-group input[type="file"] {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #E8DADD;
+        border-radius: 6px;
+        background: #FFFFFF;
+    }
+
+    .btn-primary {
+        background: #4A0D16;
+        color: white;
+        padding: 12px 22px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .btn-primary:hover {
+        background: #70212D;
+    }
+
+    .btn-secondary {
+        display: inline-block;
+        background: #70212D;
+        color: white;
+        padding: 11px 18px;
+        border-radius: 6px;
+        text-decoration: none;
+        margin-bottom: 20px;
+    }
+
+    .error-message {
+        background: #FCE8E8;
+        color: #9B1C1C;
+        padding: 14px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+    }
+
+    .error-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+
+    .error-table th,
+    .error-table td {
+        border: 1px solid #E8DADD;
+        padding: 10px;
+        text-align: left;
+    }
+
+    .error-table th {
+        background: #F5EDEE;
+        color: #4A0D16;
+    }
+
+    .instructions {
+        background: #F5EDEE;
+        padding: 18px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+        line-height: 1.7;
+    }
+</style>
+
+<div class="upload-container">
+
+    <h2>Bulk Course Upload</h2>
+
+    <p class="upload-description">
+        Upload multiple courses for a selected faculty, department,
+        academic level and semester using an Excel workbook.
+    </p>
+
+    <a href="{% url 'course_pool' %}" class="btn-secondary">
+        Back to Course Pool
+    </a>
+
+    <div class="instructions">
+        <strong>Upload Instructions</strong>
+        <ol>
+            <li>Download the official Excel template below.</li>
+            <li>Enter each course code and course title.</li>
+            <li>Select the faculty, department, level and semester.</li>
+            <li>Upload the completed Excel file.</li>
+            <li>Only Excel files (.xlsx) are accepted.</li>
+            <li>Maximum upload size is 5 MB and 500 courses per upload.</li>
+        </ol>
+
+        <a href="{% url 'download_course_template' %}"
+           class="btn-secondary">
+            Download Excel Template
+        </a>
+    </div>
+
+    {% if error %}
+        <div class="error-message">
+            <strong>{{ error }}</strong>
+        </div>
+    {% endif %}
+
+    {% if errors %}
+        <h3>Upload Validation Errors</h3>
+
+        <p>
+            Valid rows found: {{ valid_count }}.
+            No courses were imported because errors were detected.
+        </p>
+
+        <table class="error-table">
+            <thead>
+                <tr>
+                    <th>Excel Row</th>
+                    <th>Course Code</th>
+                    <th>Course Title</th>
+                    <th>Error</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in errors %}
+                    <tr>
+                        <td>{{ item.0 }}</td>
+                        <td>{{ item.1 }}</td>
+                        <td>{{ item.2 }}</td>
+                        <td>{{ item.3 }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <form method="POST"
+          enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="faculty">Faculty</label>
+
+            <select name="faculty" id="faculty" required>
+                <option value="">Select Faculty</option>
+
+                {% for faculty in faculties %}
+                    <option value="{{ faculty.id }}">
+                        {{ faculty.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="department">Department</label>
+
+            <select name="department" id="department" required>
+                <option value="">Select Department</option>
+
+                {% for department in departments %}
+                    <option value="{{ department.id }}"
+                            data-faculty="{{ department.faculty_id }}">
+                        {{ department.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="level">Academic Level</label>
+
+            <select name="level" id="level" required>
+                <option value="">Select Level</option>
+                <option value="100">100 Level</option>
+                <option value="200">200 Level</option>
+                <option value="300">300 Level</option>
+                <option value="400">400 Level</option>
+                <option value="500">500 Level</option>
+                <option value="600">600 Level</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="semester">Semester</label>
+
+            <select name="semester" id="semester" required>
+                <option value="">Select Semester</option>
+
+                {% for semester in semesters %}
+                    <option value="{{ semester.id }}">
+                        {{ semester.get_name_display }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="course_file">Excel Course File</label>
+
+            <input type="file"
+                   name="course_file"
+                   id="course_file"
+                   accept=".xlsx"
+                   required>
+        </div>
+
+        <button type="submit" class="btn-primary">
+            Upload Courses
+        </button>
+
+    </form>
+
+</div>
+
+<script>
+    const facultySelect = document.getElementById('faculty');
+    const departmentSelect = document.getElementById('department');
+
+    const allDepartments = Array.from(
+        departmentSelect.options
+    ).slice(1);
+
+    function filterDepartments() {
+        const selectedFaculty = facultySelect.value;
+
+        departmentSelect.innerHTML =
+            '<option value="">Select Department</option>';
+
+        allDepartments.forEach(function(option) {
+            if (
+                option.dataset.faculty === selectedFaculty
+            ) {
+                departmentSelect.appendChild(
+                    option.cloneNode(true)
+                );
+            }
+        });
+    }
+
+    facultySelect.addEventListener(
+        'change',
+        filterDepartments
+    );
+</script>
+
+

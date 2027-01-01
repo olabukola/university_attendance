@@ -1,4 +1,4 @@
-```html
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -88,7 +88,9 @@
             font-size: 14px;
         }
 
-        .actions {
+        .actions,
+        .filter-actions,
+        .export-actions {
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
@@ -104,6 +106,8 @@
             font-size: 13px;
             font-weight: bold;
             transition: background 0.2s ease;
+            border: none;
+            cursor: pointer;
         }
 
         .btn:hover {
@@ -169,6 +173,40 @@
             font-size: 18px;
         }
 
+        /* REPORT FILTERS */
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(160px, 1fr));
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .filter-group label {
+            display: block;
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .filter-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: white;
+            color: var(--text);
+            font-size: 13px;
+            outline: none;
+        }
+
+        .filter-group select:focus {
+            border-color: var(--primary);
+        }
+
+        /* ATTENDANCE TABLE */
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -216,6 +254,12 @@
             margin-top: 25px;
         }
 
+        @media (max-width: 950px) {
+            .filter-grid {
+                grid-template-columns: repeat(2, minmax(160px, 1fr));
+            }
+        }
+
         @media (max-width: 800px) {
             .stats-grid {
                 grid-template-columns: repeat(2, minmax(140px, 1fr));
@@ -253,12 +297,17 @@
                 font-size: 21px;
             }
 
-            .actions {
+            .actions,
+            .export-actions {
                 width: 100%;
             }
 
             .btn {
                 text-align: center;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
             }
 
             .stats-grid {
@@ -307,6 +356,8 @@
 
 <main>
 
+    <!-- PAGE HEADER -->
+
     <div class="top-bar">
 
         <div>
@@ -315,6 +366,7 @@
         </div>
 
         <div class="actions">
+
             <a href="{% url 'dashboard' %}" class="btn btn-secondary">
                 Back to Dashboard
             </a>
@@ -322,9 +374,174 @@
             <a href="{% url 'student_attendance_report' %}" class="btn">
                 Student Attendance Reports
             </a>
+
         </div>
 
     </div>
+
+    <!-- ATTENDANCE REPORT FILTERS -->
+
+    <div class="panel">
+
+        <h3>Filter Attendance Reports</h3>
+
+        <form method="GET" action="{% url 'attendance_report' %}">
+
+            <div class="filter-grid">
+
+                <!-- ACADEMIC SESSION -->
+
+                <div class="filter-group">
+
+                    <label for="academic_session">
+                        Academic Session
+                    </label>
+
+                    <select name="academic_session" id="academic_session">
+
+                        <option value="">All Academic Sessions</option>
+
+                        {% for item in academic_sessions %}
+
+                            <option
+                                value="{{ item.id }}"
+                                {% if selected_academic_session == item.id|stringformat:"s" %}selected{% endif %}
+                            >
+                                {{ item.name }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <!-- SEMESTER -->
+
+                <div class="filter-group">
+
+                    <label for="semester">
+                        Semester
+                    </label>
+
+                    <select name="semester" id="semester">
+
+                        <option value="">All Semesters</option>
+
+                        {% for item in semesters %}
+
+                            <option
+                                value="{{ item.id }}"
+                                {% if selected_semester == item.id|stringformat:"s" %}selected{% endif %}
+                            >
+                                {{ item.name }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <!-- DEPARTMENT -->
+
+                <div class="filter-group">
+
+                    <label for="department">
+                        Department
+                    </label>
+
+                    <select name="department" id="department">
+
+                        <option value="">All Departments</option>
+
+                        {% for item in departments %}
+
+                            <option
+                                value="{{ item.id }}"
+                                {% if selected_department == item.id|stringformat:"s" %}selected{% endif %}
+                            >
+                                {{ item.name }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <!-- COURSE -->
+
+                <div class="filter-group">
+
+                    <label for="course">
+                        Course
+                    </label>
+
+                    <select name="course" id="course">
+
+                        <option value="">All Courses</option>
+
+                        {% for item in courses %}
+
+                            <option
+                                value="{{ item.id }}"
+                                {% if selected_course == item.id|stringformat:"s" %}selected{% endif %}
+                            >
+                                {{ item.code }} - {{ item.title }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <!-- FILTER ACTIONS -->
+
+            <div class="filter-actions">
+
+                <button type="submit" class="btn">
+                    Apply Filters
+                </button>
+
+                <a
+                    href="{% url 'attendance_report' %}"
+                    class="btn btn-secondary"
+                >
+                    Clear Filters
+                </a>
+
+            </div>
+
+        </form>
+
+        <!-- PDF AND EXCEL EXPORT BUTTONS -->
+
+        <div class="export-actions" style="margin-top: 20px;">
+
+            <a
+                href="{% url 'export_attendance_report_pdf' %}?academic_session={{ selected_academic_session|urlencode }}&amp;semester={{ selected_semester|urlencode }}&amp;department={{ selected_department|urlencode }}&amp;course={{ selected_course|urlencode }}"
+                class="btn"
+                target="_blank"
+            >
+                Export PDF
+            </a>
+
+            <a
+                href="{% url 'export_attendance_report_excel' %}?academic_session={{ selected_academic_session|urlencode }}&amp;semester={{ selected_semester|urlencode }}&amp;department={{ selected_department|urlencode }}&amp;course={{ selected_course|urlencode }}"
+                class="btn btn-secondary"
+            >
+                Export Excel
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- ATTENDANCE SUMMARY -->
 
     <h3 class="section-title">Attendance Summary</h3>
 
@@ -362,11 +579,14 @@
 
     </div>
 
+    <!-- RECENT ATTENDANCE SESSIONS -->
+
     <div class="panel">
 
         <h3>Recent Attendance Sessions</h3>
 
         <table>
+
             <thead>
                 <tr>
                     <th>Course</th>
@@ -382,43 +602,52 @@
 
                 {% for session in recent_sessions %}
 
-                <tr>
-                    <td>
-                        {{ session.course_offering.course.code }}
-                    </td>
+                    <tr>
 
-                    <td>{{ session.title }}</td>
+                        <td>
+                            {{ session.course_offering.course.code }}
+                        </td>
 
-                    <td>
-                        {{ session.course_offering.lecturer.user.get_full_name|default:session.course_offering.lecturer.user.email }}
-                    </td>
+                        <td>
+                            {{ session.title }}
+                        </td>
 
-                    <td>
-                        {{ session.course_offering.academic_session.name }}
-                    </td>
+                        <td>
+                            {{ session.course_offering.lecturer.user.get_full_name|default:session.course_offering.lecturer.user.email }}
+                        </td>
 
-                    <td>{{ session.session_date|date:"d M Y" }}</td>
+                        <td>
+                            {{ session.course_offering.academic_session.name }}
+                        </td>
 
-                    <td>
-                        {% if session.is_open %}
-                            <span class="open">Open</span>
-                        {% else %}
-                            <span class="closed">Closed</span>
-                        {% endif %}
-                    </td>
-                </tr>
+                        <td>
+                            {{ session.session_date|date:"d M Y" }}
+                        </td>
+
+                        <td>
+
+                            {% if session.is_open %}
+                                <span class="open">Open</span>
+                            {% else %}
+                                <span class="closed">Closed</span>
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
 
                 {% empty %}
 
-                <tr>
-                    <td colspan="6" class="empty-state">
-                        No attendance sessions available.
-                    </td>
-                </tr>
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            No attendance sessions available for the selected filters.
+                        </td>
+                    </tr>
 
                 {% endfor %}
 
             </tbody>
+
         </table>
 
     </div>
@@ -432,4 +661,3 @@
 
 </body>
 </html>
-```

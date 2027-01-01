@@ -61,7 +61,6 @@ INSTALLED_APPS = [
 
 
 # Middleware
-
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -75,13 +74,17 @@ MIDDLEWARE = [
 ]
 
 
-
+# URL Configuration
 ROOT_URLCONF = "config.urls"
 
+
+# Template Configuration
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [
+            BASE_DIR / "academics" / "templates",
+        ],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -92,6 +95,7 @@ TEMPLATES = [
         },
     },
 ]
+
 
 WSGI_APPLICATION = "config.wsgi.application"
 
@@ -122,7 +126,7 @@ else:
     }
 
 
-# Password validation
+# Password Validation
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
@@ -146,7 +150,7 @@ USE_I18N = True
 USE_TZ = True
 
 
-# Static files
+# Static Files
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
@@ -160,7 +164,7 @@ STORAGES = {
 }
 
 
-# Production security
+# Production Security
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 SECURE_SSL_REDIRECT = not DEBUG
@@ -183,9 +187,11 @@ LOGIN_REDIRECT_URL = "/accounts/dashboard/"
 LOGOUT_REDIRECT_URL = "/accounts/login/"
 
 
+# Default Primary Key
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Application error logging
+
+# Application Error Logging
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,

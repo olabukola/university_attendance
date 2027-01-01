@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Attendance Sessions</title>
+
+    <title>Attendance Sessions | EL-Amin University</title>
 
     <style>
         body {
@@ -15,7 +16,7 @@
         }
 
         .container {
-            max-width: 1100px;
+            max-width: 1200px;
             margin: auto;
             background: white;
             padding: 30px;
@@ -24,12 +25,12 @@
         }
 
         h2 {
-            color: #1f2937;
+            color: #4A0D16;
         }
 
         .create-btn {
             display: inline-block;
-            background: #155eef;
+            background: #4A0D16;
             color: white;
             padding: 11px 18px;
             border-radius: 5px;
@@ -46,6 +47,7 @@
             padding: 13px;
             border-bottom: 1px solid #ddd;
             text-align: left;
+            vertical-align: middle;
         }
 
         th {
@@ -58,6 +60,21 @@
         }
 
         .status-closed {
+            color: #64748b;
+            font-weight: bold;
+        }
+
+        .status-scheduled {
+            color: #b45309;
+            font-weight: bold;
+        }
+
+        .status-completed {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .status-cancelled {
             color: #dc2626;
             font-weight: bold;
         }
@@ -66,12 +83,14 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
-            min-width: 145px;
+            min-width: 155px;
         }
 
         .action-buttons button,
         .action-buttons a {
-            display: inline-block;
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
             padding: 9px 12px;
             border: none;
             border-radius: 5px;
@@ -90,6 +109,14 @@
             background: #dc2626;
         }
 
+        .complete-btn {
+            background: #166534;
+        }
+
+        .cancel-btn {
+            background: #991b1b;
+        }
+
         .qr-btn {
             background: #155eef;
         }
@@ -105,9 +132,19 @@
             color: #666;
         }
 
+        .outcome-label {
+            font-size: 12px;
+            color: #64748b;
+            margin: 4px 0;
+        }
+
         @media (max-width: 700px) {
             .container {
                 overflow-x: auto;
+            }
+
+            table {
+                min-width: 950px;
             }
         }
     </style>
@@ -137,7 +174,8 @@
                 <th>Date</th>
                 <th>Start Time</th>
                 <th>End Time</th>
-                <th>Status</th>
+                <th>Attendance</th>
+                <th>Session Outcome</th>
                 <th>Action</th>
             </tr>
         </thead>
@@ -148,9 +186,13 @@
 
             <tr>
                 <td>{{ session.course_offering.course.code }}</td>
+
                 <td>{{ session.title }}</td>
+
                 <td>{{ session.session_date }}</td>
+
                 <td>{{ session.start_time|date:"H:i" }}</td>
+
                 <td>{{ session.end_time|date:"H:i" }}</td>
 
                 <td>
@@ -162,22 +204,82 @@
                 </td>
 
                 <td>
+                    {% if session.session_status == 'SCHEDULED' %}
+                        <span class="status-scheduled">Scheduled</span>
+
+                    {% elif session.session_status == 'COMPLETED' %}
+                        <span class="status-completed">Completed</span>
+
+                    {% elif session.session_status == 'CANCELLED' %}
+                        <span class="status-cancelled">Cancelled</span>
+                    {% endif %}
+                </td>
+
+                <td>
                     <div class="action-buttons">
 
-                        <form method="POST"
-                              action="{% url 'toggle_attendance_session' session.id %}">
-                            {% csrf_token %}
+                        {% if session.session_status == 'SCHEDULED' %}
 
-                            {% if session.is_open %}
-                                <button type="submit" class="close-btn">
-                                    Close Attendance
-                                </button>
-                            {% else %}
-                                <button type="submit" class="open-btn">
-                                    Open Attendance
-                                </button>
+                            <form method="POST"
+                                  action="{% url 'toggle_attendance_session' session.id %}">
+                                {% csrf_token %}
+
+                                {% if session.is_open %}
+                                    <button type="submit" class="close-btn">
+                                        Close Attendance
+                                    </button>
+                                {% else %}
+                                    <button type="submit" class="open-btn">
+                                        Open Attendance
+                                    </button>
+                                {% endif %}
+                            </form>
+
+                            {% if not session.is_open %}
+
+                                <p class="outcome-label">
+                                    Confirm class outcome:
+                                </p>
+
+                                <form method="POST"
+                                      action="{% url 'update_attendance_session_status' session.id %}">
+                                    {% csrf_token %}
+
+                                    <input type="hidden"
+                                           name="session_status"
+                                           value="COMPLETED">
+
+                                    <button type="submit"
+                                            class="complete-btn"
+                                            onclick="return confirm('Confirm that this class was held and completed?');">
+                                        Mark as Completed
+                                    </button>
+                                </form>
+
+                                <form method="POST"
+                                      action="{% url 'update_attendance_session_status' session.id %}">
+                                    {% csrf_token %}
+
+                                    <input type="hidden"
+                                           name="session_status"
+                                           value="CANCELLED">
+
+                                    <button type="submit"
+                                            class="cancel-btn"
+                                            onclick="return confirm('Are you sure this class did not hold?');">
+                                        Mark as Cancelled
+                                    </button>
+                                </form>
+
                             {% endif %}
-                        </form>
+
+                        {% else %}
+
+                            <p class="outcome-label">
+                                Session outcome confirmed.
+                            </p>
+
+                        {% endif %}
 
                         <a href="{% url 'attendance_session_qr' session.id %}"
                            class="qr-btn">
@@ -191,7 +293,7 @@
             {% empty %}
 
             <tr>
-                <td colspan="7" class="empty">
+                <td colspan="8" class="empty">
                     No attendance sessions have been created yet.
                 </td>
             </tr>

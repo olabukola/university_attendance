@@ -1,0 +1,409 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Attendance Records | EL-Amin University</title>
+
+    <style>
+        :root {
+            --primary: #4A0D16;
+            --primary-light: #70212D;
+            --background: #F5EDEE;
+            --white: #FFFFFF;
+            --text: #333333;
+            --muted: #777777;
+            --border: #E8DCDD;
+            --success: #187642;
+            --warning: #A66A00;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 18px 30px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .university-logo {
+            width: 65px;
+            height: 65px;
+            object-fit: contain;
+            background: white;
+            border-radius: 8px;
+            padding: 4px;
+        }
+
+        header h2 {
+            margin: 0 0 6px;
+            font-size: 21px;
+        }
+
+        header p {
+            margin: 0;
+            font-size: 13px;
+        }
+
+        main {
+            padding: 30px;
+        }
+
+        .page-heading {
+            margin-bottom: 22px;
+        }
+
+        .page-heading h2 {
+            color: var(--primary);
+            margin: 0 0 8px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 22px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            margin-bottom: 22px;
+        }
+
+        .summary-card p {
+            color: var(--muted);
+            margin: 0 0 8px;
+        }
+
+        .summary-card h2 {
+            color: var(--primary);
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .search-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            margin-bottom: 22px;
+        }
+
+        .search-panel form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 220px;
+            padding: 12px;
+            border: 1px solid #CCCCCC;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        button, .back-button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        button:hover, .back-button:hover {
+            background: var(--primary-light);
+        }
+
+        .table-panel {
+            background: white;
+            padding: 22px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .table-panel h3 {
+            color: var(--primary);
+            margin-top: 0;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1100px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px 11px;
+            text-align: left;
+            border-bottom: 1px solid #EEEEEE;
+            font-size: 13px;
+        }
+
+        th {
+            background: #F8F1F2;
+            color: var(--primary);
+            white-space: nowrap;
+        }
+
+        .present {
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .late {
+            color: var(--warning);
+            font-weight: bold;
+        }
+
+        .readonly-notice {
+            background: white;
+            border-left: 4px solid var(--primary);
+            padding: 16px;
+            margin-top: 22px;
+            border-radius: 5px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .navigation {
+            margin-top: 22px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 15px;
+            }
+
+            header h2 {
+                font-size: 17px;
+            }
+
+            .university-logo {
+                width: 55px;
+                height: 55px;
+            }
+
+            main {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <img
+        src="{% static 'accounts/images/university_logo.png' %}"
+        alt="EL-Amin University Logo"
+        class="university-logo"
+    >
+
+    <div>
+        <h2>EL-Amin University, Minna</h2>
+        <p>University Attendance Management System</p>
+    </div>
+
+</header>
+
+<main>
+
+    <section class="page-heading">
+
+        <h2>Attendance Records</h2>
+
+        <p>
+            View and monitor student attendance records.
+        </p>
+
+    </section>
+
+    <section class="summary-card">
+
+        <p>Total Attendance Records</p>
+
+        <h2>{{ total_records }}</h2>
+
+    </section>
+
+    <section class="search-panel">
+
+        <form method="GET">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search by student name, matric number or course..."
+                value="{{ search }}"
+            >
+
+            <button type="submit">
+                Search
+            </button>
+
+            <a href="{% url 'attendance_records' %}" class="back-button">
+                Clear
+            </a>
+
+        </form>
+
+    </section>
+
+    <section class="table-panel">
+
+        <h3>Student Attendance Details</h3>
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>S/N</th>
+                    <th>Student Name</th>
+                    <th>Matric Number</th>
+                    <th>Department</th>
+                    <th>Course Code</th>
+                    <th>Course Title</th>
+                    <th>Academic Session</th>
+                    <th>Attendance Session</th>
+                    <th>Session Date</th>
+                    <th>Status</th>
+                    <th>Method</th>
+                    <th>Marked At</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for record in records %}
+
+                <tr>
+
+                    <td>{{ forloop.counter }}</td>
+
+                    <td>
+                        {{ record.student.user.first_name }}
+                        {{ record.student.user.last_name }}
+                    </td>
+
+                    <td>
+                        {{ record.student.matric_number }}
+                    </td>
+
+                    <td>
+                        {{ record.student.department.name }}
+                    </td>
+
+                    <td>
+                        {{ record.attendance_session.course_offering.course.code }}
+                    </td>
+
+                    <td>
+                        {{ record.attendance_session.course_offering.course.title }}
+                    </td>
+
+                    <td>
+                        {{ record.attendance_session.course_offering.academic_session.name }}
+                    </td>
+
+                    <td>
+                        {{ record.attendance_session.title }}
+                    </td>
+
+                    <td>
+                        {{ record.attendance_session.session_date }}
+                    </td>
+
+                    <td>
+                        {% if record.status == 'PRESENT' %}
+                            <span class="present">Present</span>
+                        {% elif record.status == 'LATE' %}
+                            <span class="late">Late</span>
+                        {% else %}
+                            {{ record.get_status_display }}
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {{ record.get_method_display }}
+                    </td>
+
+                    <td>
+                        {{ record.marked_at|date:"d M Y, h:i A" }}
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="12">
+                        No attendance records found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+    <div class="readonly-notice">
+
+        <strong>Read-only access:</strong>
+
+        Lecturers can view attendance records for their assigned
+        courses but cannot edit or delete attendance records.
+        Attendance record management is reserved for authorised
+        administrators.
+
+    </div>
+
+    <div class="navigation">
+
+        <a href="{% url 'dashboard' %}" class="back-button">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</main>
+
+<footer>
+    &copy; {% now "Y" %} EL-Amin University, Minna. All Rights Reserved.
+</footer>
+
+</body>
+</html>

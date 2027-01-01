@@ -1,0 +1,488 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Lecturer Management | EL-Amin University</title>
+
+    <style>
+        :root {
+            --primary: #4A0D16;
+            --primary-light: #70212D;
+            --background: #F5EDEE;
+            --white: #ffffff;
+            --text: #333333;
+            --border: #e2dada;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: var(--background);
+            font-family: Arial, sans-serif;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .header {
+            background: var(--white);
+            padding: 22px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .header img {
+            width: 75px;
+            height: 75px;
+            object-fit: contain;
+        }
+
+        .header h2 {
+            color: var(--primary);
+            margin: 0 0 7px;
+        }
+
+        .header p {
+            color: #777;
+            margin: 0;
+        }
+
+        .summary {
+            background: var(--white);
+            padding: 22px;
+            border-radius: 9px;
+            margin-bottom: 22px;
+            border-left: 5px solid var(--primary);
+        }
+
+        .summary h3 {
+            margin: 0 0 8px;
+            color: var(--primary);
+        }
+
+        .summary strong {
+            font-size: 30px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 12px 18px;
+            text-decoration: none;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            background: var(--primary-light);
+        }
+
+        .secondary {
+            background: #555;
+        }
+
+        .bulk {
+            background: #198754;
+        }
+
+        .bulk:hover {
+            background: #146c43;
+        }
+
+        .filter-card,
+        .table-card {
+            background: var(--white);
+            padding: 22px;
+            border-radius: 9px;
+            margin-bottom: 22px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            align-items: end;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+            font-size: 13px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            padding: 13px;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 13px;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        tr:hover {
+            background: #faf5f6;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .active {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .inactive {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 5px;
+            background: #f8d7da;
+            color: #842029;
+            margin-bottom: 12px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #777;
+        }
+
+        @media (max-width: 850px) {
+            .filter-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 550px) {
+            body {
+                padding: 12px;
+            }
+
+            .header {
+                align-items: flex-start;
+            }
+
+            .header img {
+                width: 55px;
+                height: 55px;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <img
+            src="{% static 'accounts/images/university_logo.png' %}"
+            alt="University Logo"
+        >
+
+        <div>
+            <h2>EL-Amin University, Minna</h2>
+            <p>Lecturer Management</p>
+        </div>
+
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="summary">
+
+        <h3>Total Registered Lecturers</h3>
+
+        <strong>{{ total_lecturers }}</strong>
+
+    </div>
+
+    <div class="actions">
+
+        <a href="{% url 'add_lecturer' %}" class="btn">
+            + Register New Lecturer
+        </a>
+
+        <a href="{% url 'bulk_lecturer_upload' %}" class="btn bulk">
+            + Bulk Lecturer Upload
+        </a>
+
+        <a href="{% url 'dashboard' %}" class="btn secondary">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    <div class="filter-card">
+
+        <h3>Search and Filter Lecturers</h3>
+
+        <form method="GET">
+
+            <div class="filter-grid">
+
+                <div>
+                    <label for="search">Search Lecturer</label>
+
+                    <input
+                        type="text"
+                        id="search"
+                        name="search"
+                        placeholder="Name, email or staff ID"
+                        value="{{ search_query }}"
+                    >
+                </div>
+
+                <div>
+                    <label for="faculty">Faculty</label>
+
+                    <select id="faculty" name="faculty">
+
+                        <option value="">All Faculties</option>
+
+                        {% for faculty in faculties %}
+                            <option
+                                value="{{ faculty.id }}"
+                                {% if selected_faculty == faculty.id|stringformat:"s" %}selected{% endif %}
+                            >
+                                {{ faculty.name }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div>
+                    <label for="department">Department</label>
+
+                    <select id="department" name="department">
+
+                        <option value="">All Departments</option>
+
+                        {% for department in departments %}
+                            <option
+                                value="{{ department.id }}"
+                                data-faculty="{{ department.faculty_id }}"
+                                {% if selected_department == department.id|stringformat:"s" %}selected{% endif %}
+                            >
+                                {{ department.name }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div>
+                    <button type="submit" class="btn">
+                        Apply Filters
+                    </button>
+
+                    <a href="{% url 'lecturer_management' %}" class="btn secondary">
+                        Reset
+                    </a>
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="table-card">
+
+        <h3>Registered Lecturers</h3>
+
+        <p>
+            Showing {{ filtered_lecturers_count }}
+            lecturer(s).
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>S/N</th>
+                        <th>Staff ID</th>
+                        <th>Lecturer Name</th>
+                        <th>Email Address</th>
+                        <th>Phone Number</th>
+                        <th>Faculty</th>
+                        <th>Department</th>
+                        <th>Account Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for lecturer in lecturers %}
+
+                        <tr>
+
+                            <td>{{ forloop.counter }}</td>
+
+                            <td>{{ lecturer.staff_id }}</td>
+
+                            <td>
+                                {{ lecturer.user.get_full_name }}
+                            </td>
+
+                            <td>
+                                {{ lecturer.user.email }}
+                            </td>
+
+                            <td>
+                                {{ lecturer.user.phone_number|default:"Not provided" }}
+                            </td>
+
+                            <td>
+                                {{ lecturer.department.faculty.name }}
+                            </td>
+
+                            <td>
+                                {{ lecturer.department.name }}
+                            </td>
+
+                            <td>
+
+                                {% if lecturer.user.is_active %}
+
+                                    <span class="status active">
+                                        Active
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status inactive">
+                                        Inactive
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="8" class="empty">
+                                No lecturer records found.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    const facultySelect = document.getElementById('faculty');
+    const departmentSelect = document.getElementById('department');
+
+    function filterDepartments() {
+
+        const selectedFaculty = facultySelect.value;
+
+        Array.from(departmentSelect.options).forEach(option => {
+
+            if (!option.value) {
+                option.hidden = false;
+                return;
+            }
+
+            option.hidden =
+                selectedFaculty !== '' &&
+                option.dataset.faculty !== selectedFaculty;
+        });
+
+        if (
+            departmentSelect.selectedOptions.length &&
+            departmentSelect.selectedOptions[0].hidden
+        ) {
+            departmentSelect.value = '';
+        }
+    }
+
+    facultySelect.addEventListener('change', filterDepartments);
+
+    filterDepartments();
+</script>
+
+</body>
+</html>

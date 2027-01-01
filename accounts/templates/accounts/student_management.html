@@ -1,0 +1,458 @@
+﻿
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Management | EL-Amin University</title>
+
+    <style>
+        :root {
+            --primary: #4A0D16;
+            --primary-light: #70212D;
+            --background: #F5EDEE;
+            --white: #FFFFFF;
+            --text: #292929;
+            --muted: #777777;
+            --border: #E5D9DB;
+            --success: #198754;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 55px;
+            height: 55px;
+            object-fit: contain;
+            background: white;
+            border-radius: 6px;
+            padding: 4px;
+        }
+
+        .header h2 {
+            margin: 0 0 5px;
+            font-size: 21px;
+        }
+
+        .header p {
+            margin: 0;
+            font-size: 13px;
+            opacity: 0.85;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .top-bar h2 {
+            color: var(--primary);
+            margin: 0;
+        }
+
+        .button {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            padding: 11px 18px;
+            border-radius: 6px;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .button:hover {
+            background: var(--primary-light);
+        }
+
+        .stats {
+            background: white;
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 25px;
+            border-left: 5px solid var(--primary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .stats p {
+            color: var(--muted);
+            margin: 0 0 8px;
+        }
+
+        .stats h2 {
+            color: var(--primary);
+            margin: 0;
+            font-size: 30px;
+        }
+
+        .filter-card,
+        .table-card {
+            background: white;
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .filter-card h3,
+        .table-card h3 {
+            color: var(--primary);
+            margin-top: 0;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        select,
+        input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: white;
+            font-size: 14px;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .reset-button {
+            background: #777777;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            padding: 14px 12px;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 13px 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        tr:hover td {
+            background: #FAF5F6;
+        }
+
+        .level {
+            background: #F5EDEE;
+            color: var(--primary);
+            padding: 5px 9px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: var(--muted);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media (max-width: 900px) {
+            .filter-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 550px) {
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                padding: 15px;
+            }
+
+            .header h2 {
+                font-size: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <img
+        src="{% static 'accounts/images/university_logo.png' %}"
+        alt="EL-Amin University Logo"
+        class="logo"
+    >
+
+    <div>
+        <h2>EL-Amin University, Minna</h2>
+        <p>University Attendance Management System</p>
+    </div>
+</header>
+
+<main class="container">
+
+    <div class="top-bar">
+        <div>
+            <h2>Student Management</h2>
+            <p>Manage and view registered students by faculty and department.</p>
+        </div>
+
+        <a href="{% url 'add_student' %}" class="button">+ Add New Student</a>
+        <a href="{% url 'dashboard' %}" class="button">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div class="stats">
+        <p>Total Registered Students</p>
+        <h2>{{ total_students }}</h2>
+    </div>
+
+    <section class="filter-card">
+
+        <h3>Search and Filter Students</h3>
+
+        <form method="GET" id="studentFilterForm">
+
+            <div class="filter-grid">
+
+                <!-- Faculty Filter -->
+                <div class="filter-group">
+                    <label for="faculty">Faculty</label>
+
+                    <select name="faculty" id="faculty">
+                        <option value="">All Faculties</option>
+
+                        {% for faculty in faculties %}
+                        <option
+                            value="{{ faculty.id }}"
+                            {% if selected_faculty == faculty.id|stringformat:"s" %}selected{% endif %}
+                        >
+                            {{ faculty.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Department Filter -->
+                <div class="filter-group">
+                    <label for="department">Department</label>
+
+                    <select name="department" id="department">
+                        <option value="">All Departments</option>
+
+                        {% for department in departments %}
+                        <option
+                            value="{{ department.id }}"
+                            {% if selected_department == department.id|stringformat:"s" %}selected{% endif %}
+                        >
+                            {{ department.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Level Filter -->
+                <div class="filter-group">
+                    <label for="level">Level</label>
+
+                    <select name="level" id="level">
+                        <option value="">All Levels</option>
+
+                        <option value="100" {% if selected_level == "100" %}selected{% endif %}>100 Level</option>
+                        <option value="200" {% if selected_level == "200" %}selected{% endif %}>200 Level</option>
+                        <option value="300" {% if selected_level == "300" %}selected{% endif %}>300 Level</option>
+                        <option value="400" {% if selected_level == "400" %}selected{% endif %}>400 Level</option>
+                        <option value="500" {% if selected_level == "500" %}selected{% endif %}>500 Level</option>
+                        <option value="600" {% if selected_level == "600" %}selected{% endif %}>600 Level</option>
+                    </select>
+                </div>
+
+                <!-- Search Filter -->
+                <div class="filter-group">
+                    <label for="search">Search Student</label>
+
+                    <input
+                        type="text"
+                        name="search"
+                        id="search"
+                        placeholder="Name, matric number or email"
+                        value="{{ search_query }}"
+                    >
+                </div>
+
+            </div>
+
+            <div class="filter-actions">
+
+                <button type="submit" class="button">
+                    Apply Filters
+                </button>
+
+                <a href="{% url 'student_management' %}" class="button reset-button">
+                    Reset Filters
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <section class="table-card">
+
+        <h3>Registered Student Records</h3>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>S/N</th>
+                        <th>Matric Number</th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Email Address</th>
+                        <th>Faculty</th>
+                        <th>Department</th>
+                        <th>Level</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for student in students %}
+
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ student.matric_number }}</td>
+                        <td>{{ student.user.first_name }}</td>
+                        <td>{{ student.user.last_name }}</td>
+                        <td>{{ student.user.email }}</td>
+                        <td>{{ student.department.faculty.name }}</td>
+                        <td>{{ student.department.name }}</td>
+
+                        <td>
+                            <span class="level">
+                                {{ student.level }} Level
+                            </span>
+                        </td>
+                        <td><a href="{% url 'edit_student' student.id %}" class="button">Edit</a></td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="9" class="empty">
+                            No student records found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    Â© EL-Amin University, Minna. All Rights Reserved.
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const facultySelect = document.getElementById('faculty');
+    const departmentSelect = document.getElementById('department');
+    const filterForm = document.getElementById('studentFilterForm');
+
+    if (facultySelect && departmentSelect && filterForm) {
+
+        facultySelect.addEventListener('change', function () {
+
+            // Clear the previous department selection.
+            departmentSelect.value = '';
+
+            // Reload the page with the selected faculty.
+            // The Django view will return only its departments.
+            filterForm.submit();
+
+        });
+
+    }
+
+});
+</script>
+
+</body>
+</html>
+

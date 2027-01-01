@@ -1,0 +1,541 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Course Registration Report | EL-Amin University</title>
+
+    <style>
+        :root {
+            --primary: #4A0D16;
+            --primary-light: #70212D;
+            --background: #f5f6fa;
+            --white: #ffffff;
+            --text: #252525;
+            --muted: #777;
+            --border: #e5e5e5;
+            --success: #198754;
+            --danger: #dc3545;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header img {
+            width: 55px;
+            height: 55px;
+            object-fit: contain;
+        }
+
+        .header h2 {
+            margin: 0 0 5px;
+            font-size: 21px;
+        }
+
+        .header p {
+            margin: 0;
+            font-size: 13px;
+            opacity: 0.85;
+        }
+
+        .container {
+            max-width: 1450px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            margin: 0 0 7px;
+            color: var(--primary);
+            font-size: 25px;
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .back-button {
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            padding: 11px 18px;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 22px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            border-left: 5px solid var(--primary);
+        }
+
+        .summary-card h3 {
+            margin: 0 0 12px;
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: normal;
+        }
+
+        .summary-card strong {
+            font-size: 28px;
+            color: var(--primary);
+        }
+
+        .filter-card,
+        .table-card {
+            background: white;
+            padding: 22px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            color: var(--primary);
+            font-size: 17px;
+            margin: 0 0 20px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background: white;
+            font-size: 13px;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        .button {
+            border: none;
+            padding: 11px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .primary-button {
+            background: var(--primary);
+            color: white;
+        }
+
+        .secondary-button {
+            background: #eeeeee;
+            color: #333;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1100px;
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            text-align: left;
+            padding: 13px 12px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 13px 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+        }
+
+        tbody tr:hover {
+            background: #faf6f7;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .active {
+            background: #e3f5e9;
+            color: var(--success);
+        }
+
+        .deregistered {
+            background: #fde8e8;
+            color: var(--danger);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px;
+            color: var(--muted);
+        }
+
+        .footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            padding: 25px;
+        }
+
+        @media (max-width: 800px) {
+            .summary-grid,
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                padding: 16px;
+            }
+
+            .container {
+                padding: 0 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <img src="{% static 'accounts/images/university_logo.png' %}"
+         alt="EL-Amin University Logo">
+
+    <div>
+        <h2>EL-Amin University, Minna</h2>
+        <p>Course Registration Management System</p>
+    </div>
+</header>
+
+<main class="container">
+
+    <div class="page-heading">
+        <div>
+            <h1>Course Registration Report</h1>
+            <p>View and monitor student course registration records.</p>
+        </div>
+
+        <a href="{% url 'course_registration_management' %}"
+           class="back-button">
+            Back to Registration Management
+        </a>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="summary-grid">
+
+        <div class="summary-card">
+            <h3>Total Registrations</h3>
+            <strong>{{ total_registrations }}</strong>
+        </div>
+
+        <div class="summary-card">
+            <h3>Active Registrations</h3>
+            <strong>{{ active_registrations }}</strong>
+        </div>
+
+        <div class="summary-card">
+            <h3>Deregistered Registrations</h3>
+            <strong>{{ deregistered_registrations }}</strong>
+        </div>
+
+    </div>
+
+    <!-- FILTERS -->
+    <section class="filter-card">
+
+        <h2 class="section-title">Search and Filter Records</h2>
+
+        <form method="GET">
+
+            <div class="filter-grid">
+
+                <div class="form-group">
+                    <label>Search</label>
+                    <input
+                        type="text"
+                        name="search"
+                        value="{{ search }}"
+                        placeholder="Name, matric number or course">
+                </div>
+
+                <div class="form-group">
+                    <label>Academic Session</label>
+                    <select name="academic_session">
+                        <option value="">All Sessions</option>
+                        {% for session in sessions %}
+                            <option value="{{ session.id }}"
+                                {% if selected_session == session.id|stringformat:"s" %}selected{% endif %}>
+                                {{ session }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Faculty</label>
+                    <select name="faculty">
+                        <option value="">All Faculties</option>
+                        {% for faculty in faculties %}
+                            <option value="{{ faculty.id }}"
+                                {% if selected_faculty == faculty.id|stringformat:"s" %}selected{% endif %}>
+                                {{ faculty.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Department</label>
+                    <select name="department">
+                        <option value="">All Departments</option>
+                        {% for department in departments %}
+                            <option value="{{ department.id }}"
+                                {% if selected_department == department.id|stringformat:"s" %}selected{% endif %}>
+                                {{ department.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Level</label>
+                    <select name="level">
+                        <option value="">All Levels</option>
+                        {% for value, label in registrations.model.student.field.choices %}
+                            <option value="{{ value }}"
+                                {% if selected_level == value|stringformat:"s" %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                        <option value="100" {% if selected_level == "100" %}selected{% endif %}>100 Level</option>
+                        <option value="200" {% if selected_level == "200" %}selected{% endif %}>200 Level</option>
+                        <option value="300" {% if selected_level == "300" %}selected{% endif %}>300 Level</option>
+                        <option value="400" {% if selected_level == "400" %}selected{% endif %}>400 Level</option>
+                        <option value="500" {% if selected_level == "500" %}selected{% endif %}>500 Level</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Semester</label>
+                    <select name="semester">
+                        <option value="">All Semesters</option>
+                        {% for semester in semesters %}
+                            <option value="{{ semester.id }}"
+                                {% if selected_semester == semester.id|stringformat:"s" %}selected{% endif %}>
+                                {{ semester }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Registration Status</label>
+                    <select name="status">
+                        <option value="">All Statuses</option>
+                        <option value="active" {% if selected_status == "active" %}selected{% endif %}>
+                            Active
+                        </option>
+                        <option value="deregistered" {% if selected_status == "deregistered" %}selected{% endif %}>
+                            Deregistered
+                        </option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="button primary-button">
+                    Apply Filters
+                </button>
+
+                <a href="{% url 'course_registration_report' %}"
+                   class="button secondary-button">
+                    Clear Filters
+                </a>
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- REGISTRATION TABLE -->
+    <section class="table-card">
+
+        <h2 class="section-title">Registration Records</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>S/N</th>
+                        <th>Matric Number</th>
+                        <th>Student Name</th>
+                        <th>Department</th>
+                        <th>Level</th>
+                        <th>Course Code</th>
+                        <th>Course Title</th>
+                        <th>Academic Session</th>
+                        <th>Semester</th>
+                        <th>Registration Date</th>
+                        <th>Status</th>
+                        <th>Deregistration Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for registration in registrations %}
+
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>
+                            {{ registration.student.matric_number }}
+                        </td>
+
+                        <td>
+                            {{ registration.student.user.get_full_name }}
+                        </td>
+
+                        <td>
+                            {{ registration.student.department.name|default:"—" }}
+                        </td>
+
+                        <td>
+                            {{ registration.student.level }}
+                        </td>
+
+                        <td>
+                            {{ registration.course_offering.course.code }}
+                        </td>
+
+                        <td>
+                            {{ registration.course_offering.course.title }}
+                        </td>
+
+                        <td>
+                            {{ registration.course_offering.academic_session }}
+                        </td>
+
+                        <td>
+                            {{ registration.course_offering.course.semester }}
+                        </td>
+
+                        <td>
+                            {{ registration.registered_at|date:"d M Y" }}
+                        </td>
+
+                        <td>
+                            {% if registration.is_active %}
+                                <span class="status active">Active</span>
+                            {% else %}
+                                <span class="status deregistered">Deregistered</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if registration.deregistered_at %}
+                                {{ registration.deregistered_at|date:"d M Y" }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="12" class="empty-state">
+                            No course registration records found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    EL-Amin University, Minna | Course Registration Report
+</footer>
+
+</body>
+</html>

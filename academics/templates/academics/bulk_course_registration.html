@@ -1,0 +1,737 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Bulk Course Registration | EL-Amin University</title>
+
+    <style>
+        :root {
+            --primary: #4A0D16;
+            --primary-light: #70212D;
+            --background: #F5EDEE;
+            --white: #FFFFFF;
+            --text: #292929;
+            --muted: #777777;
+            --border: #E8DADD;
+            --success: #176B38;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: var(--background);
+            color: var(--text);
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .logo {
+            width: 65px;
+            height: 65px;
+            object-fit: contain;
+            background: white;
+            border-radius: 6px;
+            padding: 4px;
+        }
+
+        .header h1 {
+            margin: 0 0 7px;
+            font-size: 23px;
+        }
+
+        .header p {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+
+        .card h2 {
+            color: var(--primary);
+            font-size: 19px;
+            margin-top: 0;
+            margin-bottom: 18px;
+        }
+
+        .description {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .field {
+            margin-bottom: 17px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        select,
+        input[type="file"] {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: white;
+            font-size: 14px;
+        }
+
+        .selection-box {
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            max-height: 350px;
+            overflow-y: auto;
+            padding: 12px;
+            margin-bottom: 18px;
+        }
+
+        .selection-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 11px 7px;
+            border-bottom: 1px solid #F1E8EA;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .selection-item:last-child {
+            border-bottom: none;
+        }
+
+        .selection-item input {
+            margin-top: 3px;
+            width: 16px;
+            height: 16px;
+        }
+
+        .selection-item label {
+            font-weight: normal;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .help-text {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .button {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .button:hover {
+            background: var(--primary-light);
+        }
+
+        .secondary-button {
+            background: #666666;
+        }
+
+        .secondary-button:hover {
+            background: #444444;
+        }
+
+        .back-link {
+            display: inline-block;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: bold;
+            margin-bottom: 18px;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .message {
+            padding: 13px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            background: #F5EDEE;
+            border: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .notice {
+            background: #F5EDEE;
+            border-left: 4px solid var(--primary);
+            padding: 13px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .excel-format {
+            background: #FAF7F7;
+            padding: 15px;
+            border-radius: 7px;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid var(--border);
+            text-align: left;
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+        }
+
+        .section-divider {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 25px 0;
+        }
+
+        @media (max-width: 750px) {
+            body {
+                padding: 12px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 18px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="{% url 'course_registration_management' %}"
+       class="back-link">
+        &larr; Back to Course Registration Management
+    </a>
+
+    <div class="header">
+
+        <img src="{% static 'accounts/images/university_logo.png' %}"
+             alt="EL-Amin University Logo"
+             class="logo">
+
+        <div>
+            <h1>EL-Amin University, Minna</h1>
+            <p>Bulk Course Registration Management</p>
+        </div>
+
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+
+    <!-- MANUAL BULK REGISTRATION -->
+
+    <div class="card">
+
+        <h2>1. Register Multiple Students for Courses</h2>
+
+        <p class="description">
+            Select an academic session, filter students by faculty,
+            department and level, then select the students and courses
+            for registration.
+        </p>
+
+        <form method="get">
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label for="faculty">Filter by Faculty</label>
+
+                    <select name="faculty" id="faculty"
+                            onchange="this.form.submit()">
+
+                        <option value="">All Faculties</option>
+
+                        {% for faculty in faculties %}
+                            <option value="{{ faculty.id }}"
+                                {% if request.GET.faculty == faculty.id|stringformat:"s" %}
+                                    selected
+                                {% endif %}>
+                                {{ faculty.name }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+
+                <div class="field">
+                    <label for="department">Filter by Department</label>
+
+                    <select name="department" id="department"
+                            onchange="this.form.submit()">
+
+                        <option value="">All Departments</option>
+
+                        {% for department in departments %}
+                            <option value="{{ department.id }}"
+                                {% if request.GET.department == department.id|stringformat:"s" %}
+                                    selected
+                                {% endif %}>
+                                {{ department.name }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+
+                <div class="field">
+                    <label for="level">Filter by Level</label>
+
+                    <select name="level" id="level"
+                            onchange="this.form.submit()">
+
+                        <option value="">All Levels</option>
+
+                        <option value="100"
+                            {% if request.GET.level == "100" %}selected{% endif %}>
+                            100 Level
+                        </option>
+
+                        <option value="200"
+                            {% if request.GET.level == "200" %}selected{% endif %}>
+                            200 Level
+                        </option>
+
+                        <option value="300"
+                            {% if request.GET.level == "300" %}selected{% endif %}>
+                            300 Level
+                        </option>
+
+                        <option value="400"
+                            {% if request.GET.level == "400" %}selected{% endif %}>
+                            400 Level
+                        </option>
+
+                        <option value="500"
+                            {% if request.GET.level == "500" %}selected{% endif %}>
+                            500 Level
+                        </option>
+
+                        <option value="600"
+                            {% if request.GET.level == "600" %}selected{% endif %}>
+                            600 Level
+                        </option>
+
+                    </select>
+                </div>
+
+            </div>
+
+        </form>
+
+
+        <hr class="section-divider">
+
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            <input type="hidden"
+                   name="registration_type"
+                   value="manual">
+
+
+            <div class="field">
+
+                <label for="academic_session">
+                    Academic Session
+                </label>
+
+                <select name="academic_session"
+                        id="academic_session"
+                        required>
+
+                    <option value="">Select Academic Session</option>
+
+                    {% for session in sessions %}
+                        <option value="{{ session.id }}"
+                            {% if session.is_current %}selected{% endif %}>
+                            {{ session.name }}
+                            {% if session.is_current %}(Current){% endif %}
+                        </option>
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <div class="field">
+
+                <label>Select Students</label>
+
+                <p class="help-text">
+                    Tick the students you want to register.
+                    Use Select All to select every student currently displayed.
+                </p>
+
+                <div class="selection-box">
+
+                    <div class="selection-item">
+                        <input type="checkbox"
+                               id="select_all_students"
+                               onchange="toggleSelection('students', this.checked)">
+
+                        <label for="select_all_students">
+                            <strong>Select All Students</strong>
+                        </label>
+                    </div>
+
+                    {% for student in students %}
+
+                        <div class="selection-item">
+
+                            <input type="checkbox"
+                                   name="students"
+                                   value="{{ student.id }}"
+                                   class="students">
+
+                            <label>
+                                <strong>
+                                    {{ student.user.get_full_name|default:student.user.email }}
+                                </strong>
+                                <br>
+
+                                Matric No: {{ student.matric_number }}
+                                <br>
+
+                                Department: {{ student.department.name }}
+                                <br>
+
+                                Level: {{ student.level }} Level
+                            </label>
+
+                        </div>
+
+                    {% empty %}
+
+                        <p class="muted">
+                            No students found. Adjust your filters.
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <div class="field">
+
+                <label>Select Courses</label>
+
+                <p class="help-text">
+                    Tick the courses to assign to all selected students.
+                    The assigned lecturer, department, semester and session
+                    are displayed for each course.
+                </p>
+
+                <div class="selection-box">
+
+                    <div class="selection-item">
+                        <input type="checkbox"
+                               id="select_all_courses"
+                               onchange="toggleSelection('offerings', this.checked)">
+
+                        <label for="select_all_courses">
+                            <strong>Select All Courses</strong>
+                        </label>
+                    </div>
+
+                    {% for offering in offerings %}
+
+                        <div class="selection-item">
+
+                            <input type="checkbox"
+                                   name="offerings"
+                                   value="{{ offering.id }}"
+                                   class="offerings">
+
+                            <label>
+                                <strong>
+                                    {{ offering.course.code }} -
+                                    {{ offering.course.title }}
+                                </strong>
+                                <br>
+
+                                Department:
+                                {{ offering.course.department.name }}
+                                <br>
+
+                                Semester:
+                                {{ offering.course.semester.get_name_display }}
+                                <br>
+
+                                Academic Session:
+                                {{ offering.academic_session.name }}
+                                <br>
+
+                                Lecturer:
+                                {{ offering.lecturer.user.get_full_name|default:offering.lecturer.user.email }}
+                            </label>
+
+                        </div>
+
+                    {% empty %}
+
+                        <p class="muted">
+                            No active course offerings are available.
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <div class="notice">
+                <strong>Important:</strong>
+                Every selected student will be registered for every
+                selected course. Cross-department registration is allowed.
+                Existing registrations will be skipped.
+            </div>
+
+
+            <button type="submit" class="button">
+                Register Selected Students
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- EXCEL BULK REGISTRATION -->
+
+    <div class="card">
+
+        <h2>2. Bulk Registration Through Excel Upload</h2>
+
+        <p class="description">
+            Upload an Excel workbook containing student names,
+            matriculation numbers and course codes. Each row represents
+            one student-course registration.
+        </p>
+
+
+        <div class="notice">
+            <strong>Excel column requirements:</strong>
+            Your workbook must contain these three column headings:
+            Name, Matric No and Course Code.
+        </div>
+
+        <!-- DOWNLOAD OFFICIAL EXCEL TEMPLATE -->
+        <div style="margin-bottom: 18px;">
+            <a href="{% url 'bulk_course_registration' %}?download_template=1"
+               class="button secondary-button">
+                Download Official Excel Template
+            </a>
+        </div>
+
+
+        <div class="excel-format">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Matric No</th>
+                        <th>Course Code</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>Student One</td>
+                        <td>ELU/CSC/001</td>
+                        <td>CSC401</td>
+                    </tr>
+
+                    <tr>
+                        <td>Student One</td>
+                        <td>ELU/CSC/001</td>
+                        <td>CSC402</td>
+                    </tr>
+
+                    <tr>
+                        <td>Student Two</td>
+                        <td>ELU/CSC/002</td>
+                        <td>CSC401</td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <form method="post" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            <input type="hidden"
+                   name="registration_type"
+                   value="excel">
+
+
+            <div class="field">
+
+                <label for="excel_session">
+                    Academic Session
+                </label>
+
+                <select name="academic_session"
+                        id="excel_session"
+                        required>
+
+                    <option value="">Select Academic Session</option>
+
+                    {% for session in sessions %}
+                        <option value="{{ session.id }}"
+                            {% if session.is_current %}selected{% endif %}>
+                            {{ session.name }}
+                            {% if session.is_current %}(Current){% endif %}
+                        </option>
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <div class="field">
+
+                <label for="excel_file">
+                    Select Excel Workbook
+                </label>
+
+                <input type="file"
+                       name="excel_file"
+                       id="excel_file"
+                       accept=".xlsx"
+                       required>
+
+                <p class="help-text">
+                    Maximum file size: 5MB. Use Excel .xlsx format.
+                </p>
+
+            </div>
+
+
+            <button type="submit" class="button">
+                Upload and Register Students
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    function toggleSelection(className, checked) {
+
+        const checkboxes = document.querySelectorAll(
+            '.' + className
+        );
+
+        checkboxes.forEach(function(checkbox) {
+            checkbox.checked = checked;
+        });
+
+    }
+
+</script>
+
+</body>
+</html>

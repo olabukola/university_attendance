@@ -1,0 +1,408 @@
+```html
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Analytics | EL-Amin University</title>
+
+    <style>
+        :root {
+            --primary: #4A0D16;
+            --primary-light: #70212D;
+            --background: #F5F6FA;
+            --white: #FFFFFF;
+            --text: #252525;
+            --muted: #777777;
+            --border: #E5E7EB;
+            --green: #15803D;
+            --red: #B91C1C;
+            --orange: #C2410C;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 22px 5%;
+        }
+
+        .header h1 {
+            margin: 0 0 6px;
+            font-size: 24px;
+        }
+
+        .header p {
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 1400px;
+            margin: 28px auto;
+        }
+
+        .top-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 17px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            background: var(--primary-light);
+        }
+
+        .btn-light {
+            background: white;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 24px;
+        }
+
+        .panel h2 {
+            margin: 0 0 18px;
+            font-size: 19px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(160px, 1fr));
+            gap: 15px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .filter-group select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: white;
+        }
+
+        .filter-actions {
+            margin-top: 18px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(160px, 1fr));
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .summary-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-left: 5px solid var(--primary);
+            border-radius: 9px;
+            padding: 20px;
+        }
+
+        .summary-card h3 {
+            margin: 0 0 12px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .summary-card .value {
+            font-size: 27px;
+            font-weight: bold;
+        }
+
+        .summary-card.rate {
+            border-left-color: var(--green);
+        }
+
+        .summary-card.present {
+            border-left-color: var(--green);
+        }
+
+        .summary-card.late {
+            border-left-color: var(--orange);
+        }
+
+        .summary-card.absent {
+            border-left-color: var(--red);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 13px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        th {
+            background: #F8F8F8;
+            color: var(--primary);
+        }
+
+        .rate-cell {
+            font-weight: bold;
+            color: var(--green);
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: var(--muted);
+        }
+
+        .footer {
+            text-align: center;
+            color: var(--muted);
+            padding: 25px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 900px) {
+            .filter-grid,
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(140px, 1fr));
+            }
+        }
+
+        @media (max-width: 550px) {
+            .filter-grid,
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <h1>EL-Amin University, Minna</h1>
+    <p>Administrator Attendance Analytics</p>
+</header>
+
+<main class="container">
+
+    <div class="top-links">
+        <a href="{% url 'dashboard' %}" class="btn btn-light">
+            Back to Dashboard
+        </a>
+
+        <a href="{% url 'attendance_report' %}" class="btn">
+            Attendance Reports
+        </a>
+    </div>
+
+    <section class="panel">
+        <h2>Analytics Filters</h2>
+
+        <form method="GET">
+            <div class="filter-grid">
+
+                <div class="filter-group">
+                    <label for="academic_session">Academic Session</label>
+                    <select name="academic_session" id="academic_session">
+                        <option value="">All Academic Sessions</option>
+                        {% for item in academic_sessions %}
+                            <option value="{{ item.id }}"
+                                {% if selected_academic_session == item.id|stringformat:"s" %}selected{% endif %}>
+                                {{ item.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="semester">Semester</label>
+                    <select name="semester" id="semester">
+                        <option value="">All Semesters</option>
+                        {% for item in semesters %}
+                            <option value="{{ item.id }}"
+                                {% if selected_semester == item.id|stringformat:"s" %}selected{% endif %}>
+                                {{ item.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="department">Department</label>
+                    <select name="department" id="department">
+                        <option value="">All Departments</option>
+                        {% for item in departments %}
+                            <option value="{{ item.id }}"
+                                {% if selected_department == item.id|stringformat:"s" %}selected{% endif %}>
+                                {{ item.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="course">Course</label>
+                    <select name="course" id="course">
+                        <option value="">All Courses</option>
+                        {% for item in courses %}
+                            <option value="{{ item.id }}"
+                                {% if selected_course == item.id|stringformat:"s" %}selected{% endif %}>
+                                {{ item.code }} - {{ item.title }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="btn">
+                    Apply Filters
+                </button>
+
+                <a href="{% url 'attendance_analytics' %}" class="btn btn-light">
+                    Clear Filters
+                </a>
+            </div>
+        </form>
+    </section>
+
+    <h2>Overall Attendance Summary</h2>
+
+    <section class="summary-grid">
+
+        <div class="summary-card">
+            <h3>Completed Sessions</h3>
+            <div class="value">{{ overall.total_sessions }}</div>
+        </div>
+
+        <div class="summary-card">
+            <h3>Expected Attendance</h3>
+            <div class="value">{{ overall.expected }}</div>
+        </div>
+
+        <div class="summary-card present">
+            <h3>Present</h3>
+            <div class="value">{{ overall.present }}</div>
+        </div>
+
+        <div class="summary-card late">
+            <h3>Late</h3>
+            <div class="value">{{ overall.late }}</div>
+        </div>
+
+        <div class="summary-card absent">
+            <h3>Absent</h3>
+            <div class="value">{{ overall.absent }}</div>
+        </div>
+
+        <div class="summary-card rate">
+            <h3>Overall Attendance Rate</h3>
+            <div class="value">{{ overall.attendance_rate }}%</div>
+        </div>
+
+    </section>
+
+    <section class="panel">
+        <h2>Departmental Attendance Performance</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>S/N</th>
+                        <th>Department</th>
+                        <th>Completed Sessions</th>
+                        <th>Expected</th>
+                        <th>Present</th>
+                        <th>Late</th>
+                        <th>Absent</th>
+                        <th>Attendance Rate</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in departmental_results %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ item.department }}</td>
+                        <td>{{ item.total_sessions }}</td>
+                        <td>{{ item.expected }}</td>
+                        <td>{{ item.present }}</td>
+                        <td>{{ item.late }}</td>
+                        <td>{{ item.absent }}</td>
+                        <td class="rate-cell">
+                            {{ item.attendance_rate }}%
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="empty">
+                            No completed attendance sessions found for the selected filters.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<footer class="footer">
+    EL-Amin University, Minna | Attendance Management System
+</footer>
+
+</body>
+</html>
+```

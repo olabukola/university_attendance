@@ -1,0 +1,465 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Attendance Details | EL-Amin University</title>
+
+    <style>
+        :root {
+            --maroon: #4A0D16;
+            --cream: #F8F4ED;
+            --white: #FFFFFF;
+            --border: #E5DED4;
+            --text: #333333;
+            --muted: #777777;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: var(--cream);
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: auto;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 18px;
+            color: var(--maroon);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .header {
+            background: var(--maroon);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+        }
+
+        .header h1 {
+            margin: 0 0 12px;
+            font-size: 25px;
+        }
+
+        .header p {
+            margin: 6px 0;
+            font-size: 14px;
+        }
+
+        .export-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .export-btn {
+            display: inline-block;
+            padding: 12px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .pdf-btn {
+            background: #B42318;
+        }
+
+        .excel-btn {
+            background: #198754;
+        }
+
+        .export-btn:hover {
+            opacity: 0.88;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .summary-card {
+            background: var(--white);
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+        }
+
+        .summary-card h3 {
+            margin: 0 0 10px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: normal;
+        }
+
+        .number {
+            color: var(--maroon);
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        .section {
+            background: var(--white);
+            padding: 22px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 22px;
+        }
+
+        .section h2 {
+            margin: 0 0 18px;
+            color: var(--maroon);
+            font-size: 19px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        th {
+            background: var(--maroon);
+            color: white;
+            white-space: nowrap;
+        }
+
+        tr:hover td {
+            background: #FCF9F5;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .present {
+            background: #D1E7DD;
+            color: #146C43;
+        }
+
+        .late {
+            background: #FFF0D5;
+            color: #925C00;
+        }
+
+        .absent {
+            background: #F8D7DA;
+            color: #842029;
+        }
+
+        .session-card {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 22px;
+            overflow: hidden;
+        }
+
+        .session-heading {
+            background: #F4EDE5;
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .session-heading h3 {
+            margin: 0 0 8px;
+            color: var(--maroon);
+            font-size: 16px;
+        }
+
+        .session-heading p {
+            margin: 4px 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .session-content {
+            padding: 15px;
+        }
+
+        .session-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-bottom: 14px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .empty {
+            padding: 25px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 21px;
+            }
+
+            .section {
+                padding: 14px;
+            }
+
+            .export-btn {
+                flex: 1;
+                text-align: center;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .back-link,
+            .export-buttons {
+                display: none;
+            }
+
+            .section, .session-card {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="{% url 'lecturer_attendance_report' %}" class="back-link">
+        &larr; Back to My Attendance Reports
+    </a>
+
+    <div class="header">
+        <h1>Course Attendance Details</h1>
+        <p><strong>Institution:</strong> EL-Amin University, Minna</p>
+        <p><strong>Course:</strong> {{ course.code }} - {{ course.title }}</p>
+        <p><strong>Academic Session:</strong> {{ academic_session }}</p>
+    </div>
+
+    <!-- PDF AND EXCEL DOWNLOAD BUTTONS -->
+    <div class="export-buttons">
+
+        <a
+            href="{% url 'export_lecturer_course_attendance_pdf' offering.id %}"
+            class="export-btn pdf-btn"
+        >
+            Download PDF Report
+        </a>
+
+        <a
+            href="{% url 'export_lecturer_course_attendance_excel' offering.id %}"
+            class="export-btn excel-btn"
+        >
+            Download Excel Report
+        </a>
+
+    </div>
+
+    <div class="summary">
+
+        <div class="summary-card">
+            <h3>Registered Students</h3>
+            <div class="number">{{ registered_students }}</div>
+        </div>
+
+        <div class="summary-card">
+            <h3>Completed Sessions</h3>
+            <div class="number">{{ total_sessions }}</div>
+        </div>
+
+        <div class="summary-card">
+            <h3>Present</h3>
+            <div class="number">{{ total_present }}</div>
+        </div>
+
+        <div class="summary-card">
+            <h3>Late</h3>
+            <div class="number">{{ total_late }}</div>
+        </div>
+
+        <div class="summary-card">
+            <h3>Absent</h3>
+            <div class="number">{{ total_absent }}</div>
+        </div>
+
+        <div class="summary-card">
+            <h3>Attendance Rate</h3>
+            <div class="number">{{ attendance_percentage }}%</div>
+        </div>
+
+    </div>
+
+    <div class="section">
+
+        <h2>Session-by-Session Attendance</h2>
+
+        {% for report in session_reports %}
+
+            <div class="session-card">
+
+                <div class="session-heading">
+
+                    <h3>
+                        Session {{ forloop.counter }}:
+                        {{ report.session.title }}
+                    </h3>
+
+                    <p>
+                        <strong>Date:</strong>
+                        {{ report.session.session_date }}
+                    </p>
+
+                    <p>
+                        <strong>Time:</strong>
+                        {{ report.session.start_time }}
+                        {% if report.session.end_time %}
+                            - {{ report.session.end_time }}
+                        {% endif %}
+                    </p>
+
+                </div>
+
+                <div class="session-content">
+
+                    <div class="session-stats">
+                        <span>Present: {{ report.present }}</span>
+                        <span>Late: {{ report.late }}</span>
+                        <span>Absent: {{ report.absent }}</span>
+                    </div>
+
+                    <div class="table-wrapper">
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>S/N</th>
+                                    <th>Matriculation Number</th>
+                                    <th>Student Name</th>
+                                    <th>Attendance Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for item in report.student_records %}
+
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
+
+                                        <td>
+                                            {{ item.matric_number }}
+                                        </td>
+
+                                        <td>
+                                            {{ item.name }}
+                                        </td>
+
+                                        <td>
+                                            {% if item.status == 'PRESENT' %}
+                                                <span class="status present">
+                                                    PRESENT
+                                                </span>
+
+                                            {% elif item.status == 'LATE' %}
+                                                <span class="status late">
+                                                    LATE
+                                                </span>
+
+                                            {% else %}
+                                                <span class="status absent">
+                                                    ABSENT
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+
+                                {% empty %}
+
+                                    <tr>
+                                        <td colspan="4" class="empty">
+                                            No registered students found for this session.
+                                        </td>
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty">
+                No completed attendance sessions are available for this course.
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="footer">
+        &copy; {% now "Y" %} EL-Amin University, Minna.
+        Lecturer Attendance Management System.
+    </div>
+
+</div>
+
+</body>
+</html>

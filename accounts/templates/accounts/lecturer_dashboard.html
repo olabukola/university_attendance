@@ -1,30 +1,345 @@
-﻿<!DOCTYPE html>
-<html>
+﻿
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
 <head>
-    <title>Lecturer Dashboard</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Lecturer Dashboard | EL-Amin University</title>
+
     <style>
-        body { font-family: Arial; background: #F5EDEE; margin: 0; }
-        header { background: #4A0D16; color: white; padding: 25px; }
-        main { padding: 30px; }
-        .card { background: white; padding: 25px; border-radius: 10px; }
-        a { display: inline-block; background: #4A0D16; color: white;
-            padding: 12px 20px; text-decoration: none; border-radius: 5px;
-            margin: 8px 8px 8px 0; }
+        :root {
+            --primary: #4A0D16;
+            --primary-light: #70212D;
+            --background: #F5EDEE;
+            --white: #FFFFFF;
+            --text: #333333;
+            --muted: #777777;
+            --border: #E8DCDD;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            margin: 0;
+            color: var(--text);
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 18px 30px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .university-logo {
+            width: 65px;
+            height: 65px;
+            object-fit: contain;
+            background: white;
+            border-radius: 50%;
+            padding: 4px;
+        }
+
+        .header-text h2 {
+            margin: 0 0 6px;
+            font-size: 21px;
+        }
+
+        .header-text p {
+            margin: 0;
+            font-size: 13px;
+        }
+
+        .layout {
+            display: flex;
+            min-height: calc(100vh - 101px);
+        }
+
+        .sidebar {
+            width: 245px;
+            background: white;
+            padding: 25px 15px;
+            border-right: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .sidebar h3 {
+            color: var(--primary);
+            font-size: 15px;
+            padding: 0 12px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: var(--text);
+            text-decoration: none;
+            padding: 13px 12px;
+            margin-bottom: 7px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            min-width: 0;
+        }
+
+        .welcome-card,
+        .action-card,
+        .notice {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .welcome-card {
+            margin-bottom: 25px;
+        }
+
+        .welcome-card h2,
+        .section-title,
+        .action-card h3 {
+            color: var(--primary);
+        }
+
+        .welcome-card p,
+        .action-card p {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .section-title {
+            font-size: 18px;
+            margin-bottom: 18px;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .action-card p {
+            min-height: 45px;
+            font-size: 14px;
+        }
+
+        .action-button {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 12px 18px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .action-button:hover {
+            background: var(--primary-light);
+        }
+
+        .notice {
+            border-left: 4px solid var(--primary);
+            margin-top: 25px;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        footer {
+            text-align: center;
+            padding: 18px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .sidebar a {
+                display: inline-block;
+                margin-right: 5px;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .action-grid {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
+
 <body>
+
 <header>
-    <h2>University Attendance System</h2>
-    <p>Lecturer Dashboard</p>
-</header>
-<main>
-    <div class="card">
-        <h2>Welcome, {{ request.user.email }}</h2>
-        <p>Manage your course attendance sessions.</p>
-        <a href="{% url 'create_attendance_session' %}">Create Attendance Session</a>
-        <a href="{% url 'attendance_session_list' %}">View Attendance Sessions</a>
-        <a href="{% url 'logout' %}">Logout</a>
+    <img
+        src="{% static 'accounts/images/university_logo.png' %}"
+        alt="EL-Amin University Logo"
+        class="university-logo"
+    >
+
+    <div class="header-text">
+        <h2>EL-Amin University, Minna</h2>
+        <p>University Attendance Management System</p>
     </div>
-</main>
+</header>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <h3>LECTURER MENU</h3>
+
+        <a href="{% url 'dashboard' %}" class="active">
+            Dashboard
+        </a>
+
+        <a href="{% url 'create_attendance_session' %}">
+            Create Attendance Session
+        </a>
+
+        <a href="{% url 'attendance_session_list' %}">
+            My Attendance Sessions
+        </a>
+
+        <a href="{% url 'attendance_records' %}">
+            View Attendance Records
+        </a>
+
+        <a href="{% url 'lecturer_attendance_report' %}">
+            My Attendance Reports
+        </a>
+
+        <a href="{% url 'logout' %}">
+            Logout
+        </a>
+
+    </aside>
+
+    <main class="main-content">
+
+        <section class="welcome-card">
+            <h2>Welcome, {{ request.user.email }}</h2>
+
+            <p>
+                Welcome to your lecturer dashboard. You can create
+                and manage attendance sessions for courses assigned
+                to you, generate QR codes and monitor student attendance.
+            </p>
+        </section>
+
+        <h2 class="section-title">Attendance Management</h2>
+
+        <div class="action-grid">
+
+            <div class="action-card">
+                <h3>Create Attendance Session</h3>
+
+                <p>
+                    Create attendance sessions for your assigned
+                    courses and configure the attendance date,
+                    start time, end time and QR code expiry.
+                </p>
+
+                <a href="{% url 'create_attendance_session' %}"
+                   class="action-button">
+                    Create Session
+                </a>
+            </div>
+
+            <div class="action-card">
+                <h3>My Attendance Sessions</h3>
+
+                <p>
+                    View your attendance sessions, generate QR codes,
+                    and open or close sessions you are authorised
+                    to manage.
+                </p>
+
+                <a href="{% url 'attendance_session_list' %}"
+                   class="action-button">
+                    View Sessions
+                </a>
+            </div>
+
+            <div class="action-card">
+                <h3>View Attendance Records</h3>
+
+                <p>
+                    View student attendance records for all courses
+                    assigned to you. Records are available in
+                    read-only mode.
+                </p>
+
+                <a href="{% url 'attendance_records' %}"
+                   class="action-button">
+                    View Records
+                </a>
+            </div>
+
+            <div class="action-card">
+                <h3>My Attendance Reports</h3>
+
+                <p>
+                    View detailed attendance reports for your assigned
+                    courses, monitor attendance statistics and download
+                    course attendance reports in PDF and Excel formats.
+                </p>
+
+                <a href="{% url 'lecturer_attendance_report' %}"
+                   class="action-button">
+                    View Attendance Reports
+                </a>
+            </div>
+
+        </div>
+
+        <div class="notice">
+            <strong>Lecturer Responsibilities</strong>
+
+            <p>
+                Lecturers can manage attendance sessions for their
+                assigned courses and view the associated attendance
+                records. Editing and deleting attendance records are
+                restricted to authorised administrators.
+            </p>
+        </div>
+
+    </main>
+
+</div>
+
+<footer>
+    &copy; {% now "Y" %} EL-Amin University, Minna.
+    All Rights Reserved.
+</footer>
+
 </body>
 </html>

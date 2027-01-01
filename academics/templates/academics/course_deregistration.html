@@ -1,0 +1,418 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Course Deregistration | EL-Amin University</title>
+
+    <style>
+        :root {
+            --primary: #4A0D16;
+            --primary-light: #70212D;
+            --background: #F5EDEE;
+            --white: #FFFFFF;
+            --text: #292929;
+            --muted: #777777;
+            --border: #E8DADD;
+            --danger: #B42318;
+            --success: #18794E;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: var(--background);
+            color: var(--text);
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .header {
+            background: var(--primary);
+            color: var(--white);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+        }
+
+        .header p {
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        .navigation {
+            margin-bottom: 20px;
+        }
+
+        .navigation a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            border: 1px solid var(--border);
+        }
+
+        .summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .summary h2 {
+            margin: 0;
+            color: var(--primary);
+        }
+
+        .count {
+            font-size: 26px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 65px;
+        }
+
+        button, .btn {
+            display: inline-block;
+            padding: 11px 17px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .btn-secondary {
+            background: #EEEEEE;
+            color: var(--text);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: #F8F1F2;
+            color: var(--primary);
+        }
+
+        .deregister-form {
+            min-width: 220px;
+        }
+
+        .confirmation {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 10px 0;
+            font-size: 13px;
+            font-weight: normal;
+        }
+
+        .confirmation input {
+            width: auto;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            padding: 13px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            background: #FCE8E6;
+            color: var(--danger);
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 30px;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 12px;
+            }
+
+            .filters {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>EL-Amin University, Minna</h1>
+        <p>Course Registration Management — Student Deregistration</p>
+    </div>
+
+    <div class="navigation">
+        <a href="{% url 'course_registration_management' %}">
+            ← Back to Course Registration Management
+        </a>
+    </div>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="card summary">
+        <div>
+            <h2>Active Course Registrations</h2>
+            <p>Review student registrations and manage deregistration.</p>
+        </div>
+
+        <div class="count">
+            {{ total_active_registrations }}
+        </div>
+    </div>
+
+    <div class="card">
+
+        <h2>Search and Filter Registrations</h2>
+
+        <form method="GET" class="filters">
+
+            <div>
+                <label for="search">Student Name or Matric Number</label>
+                <input
+                    type="text"
+                    id="search"
+                    name="search"
+                    value="{{ search }}"
+                    placeholder="Enter student name, email or matric number"
+                >
+            </div>
+
+            <div>
+                <label for="academic_session">Academic Session</label>
+
+                <select name="academic_session" id="academic_session">
+                    <option value="">All Sessions</option>
+
+                    {% for session in sessions %}
+                        <option
+                            value="{{ session.id }}"
+                            {% if selected_session == session.id|stringformat:"s" %}selected{% endif %}
+                        >
+                            {{ session.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <button type="submit" class="btn-primary">
+                    Search
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Student Course Registrations</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>S/N</th>
+                        <th>Matric Number</th>
+                        <th>Student Name</th>
+                        <th>Department</th>
+                        <th>Course Code</th>
+                        <th>Course Title</th>
+                        <th>Academic Session</th>
+                        <th>Deregistration Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for registration in registrations %}
+
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+
+                            <td>
+                                {{ registration.student.matric_number }}
+                            </td>
+
+                            <td>
+                                {{ registration.student.user.get_full_name }}
+                            </td>
+
+                            <td>
+                                {{ registration.student.department.name }}
+                            </td>
+
+                            <td>
+                                {{ registration.course_offering.course.code }}
+                            </td>
+
+                            <td>
+                                {{ registration.course_offering.course.title }}
+                            </td>
+
+                            <td>
+                                {{ registration.course_offering.academic_session.name }}
+                            </td>
+
+                            <td>
+
+                                <form
+                                    method="POST"
+                                    class="deregister-form"
+                                    onsubmit="return confirm('Are you sure you want to deregister this student from this course?');"
+                                >
+
+                                    {% csrf_token %}
+
+                                    <input
+                                        type="hidden"
+                                        name="registration_id"
+                                        value="{{ registration.id }}"
+                                    >
+
+                                    <label for="reason_{{ registration.id }}">
+                                        Reason for deregistration
+                                    </label>
+
+                                    <textarea
+                                        id="reason_{{ registration.id }}"
+                                        name="reason"
+                                        required
+                                        placeholder="Enter reason"
+                                    ></textarea>
+
+                                    <label class="confirmation">
+                                        <input
+                                            type="checkbox"
+                                            name="confirm_deregistration"
+                                            value="YES"
+                                            required
+                                        >
+                                        Confirm deregistration
+                                    </label>
+
+                                    <button
+                                        type="submit"
+                                        class="btn-danger"
+                                    >
+                                        Deregister
+                                    </button>
+
+                                </form>
+
+                            </td>
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="8" class="empty">
+                                No active course registrations found.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
